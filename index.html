@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kisah 25 Nabi & Rasul | Presentasi Interaktif</title>
+  <link rel="icon" type="image/svg+xml" href="https://kaligiri-maju.com/favicon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            gov: {
+              50: '#eff6ff', 100: '#dbeafe', 500: '#2563eb',
+              600: '#1d4ed8', 700: '#1e40af', 800: '#1e3a8a', 900: '#172554',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.8); }
+
+    /* ============================================================
+       SLIDE TRANSITION & CARDS
+       ============================================================ */
+    .nabi-slide {
+      position: absolute; inset: 0; padding: 2rem 2.5rem;
+      display: flex; flex-direction: column; justify-content: flex-start;
+      color: white;
+      opacity: 0;
+      transform: perspective(1200px) rotateY(-8deg) scale(0.92);
+      filter: blur(6px);
+      transition:
+        opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.6s ease;
+      pointer-events: none; overflow-y: auto;
+      will-change: transform, opacity, filter;
+    }
+    .nabi-slide.cover-mode {
+      justify-content: center;
+    }
+    .nabi-slide.active {
+      opacity: 1;
+      transform: perspective(1200px) rotateY(0deg) scale(1);
+      filter: blur(0);
+      pointer-events: auto;
+    }
+    .nabi-slide.exit-left {
+      opacity: 0;
+      transform: perspective(1200px) rotateY(8deg) scale(0.9) translateX(-40px);
+      filter: blur(8px);
+    }
+
+    /* Styling Kartu Konten di Dalam Slide */
+    .slide-card {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 0.875rem;
+      padding: 1rem 1.25rem;
+      backdrop-filter: blur(8px);
+    }
+    .slide-card-highlight {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(30, 58, 138, 0.35));
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    /* Animasi berurutan untuk elemen di dalam slide aktif */
+    .nabi-slide.active .slide-kicker,
+    .nabi-slide.active h2,
+    .nabi-slide.active .slide-divider,
+    .nabi-slide.active .slide-content,
+    .nabi-slide.active .slide-illustration,
+    .nabi-slide.active .speak-btn {
+      animation: slideElementIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .nabi-slide.active .slide-kicker      { animation-delay: 0.12s; }
+    .nabi-slide.active h2                 { animation-delay: 0.24s; }
+    .nabi-slide.active .slide-divider     { animation-delay: 0.36s; }
+    .nabi-slide.active .slide-content     { animation-delay: 0.45s; }
+    .nabi-slide.active .slide-illustration{ animation-delay: 0.55s; }
+    .nabi-slide.active .speak-btn         { animation-delay: 0.65s; }
+
+    @keyframes slideElementIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .nabi-slide h2 {
+      font-size: clamp(1.4rem, 3.2vw, 2.15rem);
+      font-weight: 800; line-height: 1.2; margin-bottom: 0.4rem;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      position: relative; z-index: 2;
+    }
+    .nabi-slide .slide-kicker {
+      display: inline-block; align-self: flex-start;
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase; color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 0.25rem 0.75rem; border-radius: 9999px; margin-bottom: 0.85rem;
+      position: relative; z-index: 2;
+    }
+    .nabi-slide.cover-mode .slide-kicker {
+      align-self: center;
+    }
+    .nabi-slide .slide-divider {
+      height: 3px; width: 60px; flex-shrink: 0;
+      background: linear-gradient(90deg, #10b981, #f59e0b);
+      border-radius: 9999px; margin: 0.75rem 0 1.25rem;
+      position: relative; z-index: 2;
+    }
+    .nabi-slide .slide-content {
+      font-size: clamp(0.88rem, 1.3vw, 1.02rem);
+      line-height: 1.65; color: #e2e8f0;
+      position: relative; z-index: 2;
+    }
+    .nabi-slide .slide-content strong { color: #ffffff; }
+    .nabi-slide .arabic-text {
+      font-size: clamp(1.5rem, 3vw, 2.2rem); color: #fbbf24;
+      direction: rtl; text-align: center; margin: 0.75rem 0;
+      font-weight: 600; text-shadow: 0 2px 12px rgba(251, 191, 36, 0.35);
+    }
+
+    /* === GAMBAR: background slide === */
+    .slide-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+      transform: scale(1.08);
+      animation: bgKenBurns 10s ease-in-out infinite alternate;
+    }
+    @keyframes bgKenBurns {
+      from { transform: scale(1.08) translate(0, 0); }
+      to   { transform: scale(1.15) translate(-1%, -1%); }
+    }
+    .slide-bg-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(15,23,42,0.92) 0%, rgba(30,58,138,0.78) 100%);
+    }
+
+    /* === GAMBAR: ilustrasi inline === */
+    .slide-illustration {
+      position: relative;
+      z-index: 2;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(0,0,0,0.25);
+    }
+    .slide-illustration img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 220px;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .slide-illustration:hover img { transform: scale(1.03); }
+    .slide-illustration figcaption {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      padding: 0.45rem 0.75rem;
+      background: rgba(15, 23, 42, 0.75);
+      text-align: center;
+      font-style: italic;
+      backdrop-filter: blur(4px);
+    }
+    .slide-illustration-top { margin-bottom: 1rem; }
+    .slide-illustration-left { float: left; width: 38%; max-width: 320px; margin: 0 1.25rem 0.75rem 0; }
+    .slide-illustration-right { float: right; width: 38%; max-width: 320px; margin: 0 0 0.75rem 1.25rem; }
+    @media (max-width: 768px) {
+      .slide-illustration-left, .slide-illustration-right {
+        float: none; width: 100%; max-width: 100%; margin: 0 0 1rem 0;
+      }
+    }
+
+    .speak-btn {
+      align-self: flex-start; margin-top: 1.5rem; flex-shrink: 0;
+      padding: 0.7rem 1.6rem; font-size: 0.9rem; font-weight: 700;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff; border: none; border-radius: 9999px;
+      cursor: pointer; transition: all 0.3s;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+      position: relative; z-index: 2;
+    }
+    .nabi-slide.cover-mode .speak-btn {
+      align-self: center;
+    }
+    .speak-btn:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6); }
+    .speak-btn.speaking {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.5);
+      animation: pulseSpeak 1.5s infinite;
+    }
+    @keyframes pulseSpeak {
+      0%, 100% { box-shadow: 0 4px 14px rgba(245, 158, 11, 0.5); }
+      50% { box-shadow: 0 4px 24px rgba(245, 158, 11, 0.9); }
+    }
+
+    .nabi-dot {
+      width: 10px; height: 10px; border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.35);
+      cursor: pointer; transition: all 0.3s ease;
+      border: none; padding: 0;
+    }
+    .nabi-dot:hover { background: rgba(148, 163, 184, 0.65); transform: scale(1.2); }
+    .nabi-dot.active {
+      background: linear-gradient(90deg, #2563eb, #10b981);
+      width: 28px; border-radius: 9999px;
+    }
+
+    #kisah-slide-container:fullscreen {
+      border-radius: 0; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #kisah-slide-container:fullscreen .nabi-slide { padding: 3.5rem 5.5rem; }
+    #kisah-slide-container:fullscreen .nabi-slide h2 { font-size: clamp(2rem, 4vw, 3.2rem); }
+    #kisah-slide-container:fullscreen .slide-content { font-size: clamp(1rem, 1.5vw, 1.35rem); }
+
+    .nabi-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      cursor: pointer;
+    }
+    .nabi-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(37, 99, 235, 0.2); }
+    .nabi-card.selected { border-color: #10b981 !important; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35); }
+
+    @media (max-width: 640px) {
+      .nabi-slide { padding: 1.5rem 1.25rem; }
+    }
+
+    /* ============================================================
+       SPLASH ANIMATED
+       ============================================================ */
+    #splash-screen {
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+      overflow: hidden;
+    }
+    #splash-screen.splash-hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(60px);
+      opacity: 0.5;
+      pointer-events: none;
+      animation: orbFloat 12s ease-in-out infinite;
+    }
+    .splash-orb-1 {
+      width: 28rem; height: 28rem;
+      background: radial-gradient(circle, #10b981 0%, transparent 70%);
+      top: -8rem; left: -8rem;
+    }
+    .splash-orb-2 {
+      width: 32rem; height: 32rem;
+      background: radial-gradient(circle, #3b82f6 0%, transparent 70%);
+      bottom: -10rem; right: -10rem;
+      animation-delay: -4s;
+    }
+    .splash-orb-3 {
+      width: 20rem; height: 20rem;
+      background: radial-gradient(circle, #f59e0b 0%, transparent 70%);
+      top: 40%; left: 60%;
+      opacity: 0.25;
+      animation-delay: -8s;
+    }
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%      { transform: translate(30px, -30px) scale(1.08); }
+      66%      { transform: translate(-20px, 20px) scale(0.95); }
+    }
+    .splash-star {
+      position: absolute;
+      width: 3px; height: 3px;
+      background: #fff;
+      border-radius: 9999px;
+      pointer-events: none;
+      opacity: 0;
+      animation: starTwinkle 3s ease-in-out infinite;
+    }
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0; transform: scale(0.5); }
+      50%      { opacity: 0.9; transform: scale(1.4); }
+    }
+    .splash-logo {
+      animation: logoPop 1s cubic-bezier(0.34, 1.56, 0.64, 1) both, logoGlow 3s ease-in-out 1s infinite;
+    }
+    @keyframes logoPop {
+      0%   { opacity: 0; transform: scale(0) rotate(-25deg); }
+      60%  { opacity: 1; transform: scale(1.15) rotate(8deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes logoGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.4), 0 25px 50px -12px rgba(0,0,0,0.5); }
+      50%      { box-shadow: 0 0 0 18px rgba(16,185,129,0), 0 25px 50px -12px rgba(0,0,0,0.5); }
+    }
+    .splash-title {
+      opacity: 0;
+      background: linear-gradient(90deg, #ffffff 0%, #ffffff 40%, #6ee7b7 50%, #ffffff 60%, #ffffff 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: titleIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards,
+                 shimmer 4s linear 1.2s infinite;
+    }
+    @keyframes titleIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.9); filter: blur(8px); }
+      to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes shimmer {
+      to { background-position: 200% center; }
+    }
+    .splash-subtitle { opacity: 0; animation: fadeUp 0.7s ease-out 0.6s forwards; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .splash-divider { opacity: 0; animation: dividerGrow 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards; }
+    @keyframes dividerGrow {
+      from { opacity: 0; width: 0; }
+      to   { opacity: 1; width: 6rem; }
+    }
+    .splash-slogan-line { opacity: 0; animation: sloganIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .splash-slogan-line.line-1 { animation-delay: 1.05s; }
+    .splash-slogan-line.line-2 { animation-delay: 1.25s; }
+    @keyframes sloganIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.85); filter: blur(4px); }
+      to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    .splash-wilayah { opacity: 0; animation: fadeUp 0.7s ease-out 1.5s forwards; }
+    .splash-btn { opacity: 0; animation: btnIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 1.7s forwards; }
+    @keyframes btnIn {
+      0%   { opacity: 0; transform: translateY(20px) scale(0.8); }
+      60%  { opacity: 1; transform: translateY(0) scale(1.08); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .splash-btn:hover { transform: scale(1.05) translateY(-2px); }
+    .splash-btn:active { transform: scale(0.98); }
+    .splash-ring {
+      position: absolute;
+      inset: -12px;
+      border-radius: 9999px;
+      border: 2px solid rgba(110, 231, 183, 0.4);
+      animation: ringPulse 2.5s ease-out 1s infinite;
+      pointer-events: none;
+    }
+    .splash-ring-2 { animation-delay: 1.8s; }
+    @keyframes ringPulse {
+      0%   { transform: scale(1); opacity: 0.8; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    .autoplay-btn { transition: all 0.3s ease; position: relative; }
+    .autoplay-btn.active {
+      background: linear-gradient(135deg, #10b981, #059669) !important;
+      color: #fff !important;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.5);
+      animation: pulseAutoplay 2s infinite;
+    }
+    .autoplay-btn.active:hover { background: linear-gradient(135deg, #059669, #047857) !important; }
+    @keyframes pulseAutoplay {
+      0%, 100% { box-shadow: 0 4px 14px rgba(16, 185, 129, 0.5); }
+      50% { box-shadow: 0 4px 22px rgba(16, 185, 129, 0.9); }
+    }
+
+    .nabi-card-thumb {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 0.5rem;
+      margin-bottom: 0.75rem;
+      background: #1e293b;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+<!-- ============================================================
+     SPLASH SCREEN ANIMATED
+     ============================================================ -->
+<div id="splash-screen" class="fixed inset-0 z-[99999] bg-gradient-to-br from-gov-900 via-gov-800 to-emerald-800 flex items-center justify-center px-6">
+  <div class="splash-orb splash-orb-1"></div>
+  <div class="splash-orb splash-orb-2"></div>
+  <div class="splash-orb splash-orb-3"></div>
+  <div id="splash-stars" class="absolute inset-0 pointer-events-none"></div>
+
+  <div class="relative z-10 text-center max-w-lg">
+    <div class="relative mx-auto w-24 h-24 mb-6">
+      <div class="splash-ring"></div>
+      <div class="splash-ring splash-ring-2"></div>
+      <div class="splash-logo w-24 h-24 rounded-3xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-2xl">
+        <i data-lucide="book-open" class="w-12 h-12 text-white"></i>
+      </div>
+    </div>
+
+    <h1 class="splash-title text-2xl sm:text-3xl font-extrabold tracking-tight font-display">
+      KISAH <span class="text-emerald-300">PARA NABI</span>
+    </h1>
+
+    <p class="splash-subtitle text-sm sm:text-base text-blue-100 mt-2">
+      Presentasi Interaktif dengan Narasi Suara Mendalam
+    </p>
+
+    <div class="splash-divider mx-auto my-6 h-1 rounded-full bg-emerald-400"></div>
+
+    <div class="splash-slogan">
+      <p class="splash-slogan-line line-1 text-2xl sm:text-3xl font-extrabold text-white tracking-wide leading-tight drop-shadow-lg">
+        Belajar <span class="text-emerald-300">•</span> Mendengar
+      </p>
+      <p class="splash-slogan-line line-2 text-2xl sm:text-3xl font-extrabold text-white tracking-wide leading-tight drop-shadow-lg mt-1">
+        Merenungkan <span class="text-amber-300">•</span> Mengamalkan
+      </p>
+    </div>
+
+    <p class="splash-wilayah text-xs sm:text-sm text-blue-200 mt-5 tracking-widest uppercase">
+      Ensiklopedia Kisah 25 Nabi & Rasul
+    </p>
+
+    <button type="button" onclick="closeSplash()"
+      class="splash-btn mt-8 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-gov-800 hover:bg-emerald-50 font-bold text-sm shadow-lg transition-all">
+      <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
+      Mulai Belajar
+    </button>
+  </div>
+</div>
+
+<header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gov-600 to-emerald-600 flex items-center justify-center text-white shadow-md shadow-gov-500/20">
+          <i data-lucide="book-open" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
+              KISAH <span class="text-gov-600 dark:text-blue-400">25 NABI</span>
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+              Edisi Lengkap
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Sejarah • Mukjizat • Keteladanan • Narasi Suara
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" onclick="toggleTheme()" aria-label="Ubah Tema"
+          class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+          <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-slate-50/80 dark:bg-slate-900/60 border-t border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+      <nav class="flex space-x-1 sm:space-x-4 overflow-x-auto py-2" aria-label="Tabs">
+        <button onclick="switchTab('tab-pilih')" id="btn-tab-pilih"
+          class="tab-btn flex-1 sm:flex-none flex items-center justify-center sm:justify-start gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">
+          <span class="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-[11px] font-bold">
+            <i data-lucide="list" class="w-3 h-3"></i>
+          </span>
+          <span>Pilih Kisah Nabi</span>
+          <span id="badge-count" class="ml-1 px-2 py-0.5 text-[11px] rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 font-bold">0</span>
+        </button>
+        <button onclick="switchTab('tab-kisah')" id="btn-tab-kisah"
+          class="tab-btn flex-1 sm:flex-none flex items-center justify-center sm:justify-start gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">
+          <span class="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-[11px] font-bold">
+            <i data-lucide="presentation" class="w-3 h-3"></i>
+          </span>
+          <span>Kisah Nabi Terpilih</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+  <section id="tab-pilih" class="tab-content hidden space-y-6">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 text-xs font-bold mb-2">
+          <i data-lucide="book-marked" class="w-3.5 h-3.5"></i> Koleksi 25 Nabi & Rasul
+        </span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+          Pilih Kisah Nabi yang Ingin Dipelajari
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          Disusun secara kronologis dari Nabi Adam AS hingga Nabi Muhammad SAW. Klik kartu untuk membuka presentasi lengkap beserta narasi suara.
+        </p>
+      </div>
+      <div class="w-full md:w-72">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="search-nabi" oninput="filterNabi()" placeholder="Cari nama nabi..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-gov-500">
+        </div>
+      </div>
+    </div>
+    <div id="nabi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
+
+  <section id="tab-kisah" class="tab-content hidden space-y-4">
+
+    <div id="kisah-empty" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 shadow-sm text-center">
+      <div class="mx-auto w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
+        <i data-lucide="book-x" class="w-8 h-8 text-slate-400"></i>
+      </div>
+      <h3 class="font-bold text-lg text-slate-900 dark:text-white">Belum Ada Kisah Terpilih</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+        Silakan buka tab <strong>Pilih Kisah Nabi</strong> dan klik salah satu kartu untuk mulai mempelajari kisahnya.
+      </p>
+      <button onclick="switchTab('tab-pilih')"
+        class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gov-600 hover:bg-gov-700 text-white font-bold text-sm shadow transition">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        Pilih Kisah Nabi
+      </button>
+    </div>
+
+    <div id="kisah-presentation" class="hidden space-y-4">
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <div class="w-9 h-9 rounded-lg bg-gov-100 dark:bg-gov-900/60 text-gov-600 dark:text-blue-400 flex items-center justify-center">
+            <i data-lucide="presentation" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="kisah-title-toolbar" class="font-bold text-sm text-slate-900 dark:text-white">Kisah Nabi</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Mode presentasi • gunakan ← → atau klik navigasi</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-center flex-wrap">
+          <div class="flex items-center gap-2 flex-1 sm:flex-none">
+            <div class="w-32 sm:w-48 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div id="kisah-progress-bar" class="h-full bg-gradient-to-r from-gov-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <span id="kisah-slide-counter" class="text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">0 / 0</span>
+          </div>
+
+          <button id="autoplay-btn" onclick="toggleAutoplay()" title="Mode Auto-Play (A)"
+            class="autoplay-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition">
+            <i data-lucide="play" class="w-3.5 h-3.5" id="autoplay-icon"></i>
+            <span id="autoplay-label" class="hidden sm:inline">Auto-Play</span>
+          </button>
+
+          <button onclick="prevKisahSlide()" title="Slide Sebelumnya (←)"
+            class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <button onclick="nextKisahSlide()" title="Slide Berikutnya (→)"
+            class="p-2 rounded-lg bg-gov-600 hover:bg-gov-700 text-white transition shadow">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+          <button onclick="toggleKisahFullscreen()" title="Presentasi Fullscreen (F)"
+            class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+            <i data-lucide="maximize" class="w-4 h-4"></i>
+          </button>
+          <button onclick="stopSpeaking()" title="Hentikan Suara"
+            class="p-2 rounded-lg bg-rose-100 hover:bg-rose-200 dark:bg-rose-900/50 dark:hover:bg-rose-900/70 text-rose-600 dark:text-rose-400 transition">
+            <i data-lucide="volume-x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="kisah-slide-container" class="relative bg-gradient-to-br from-slate-900 via-gov-900 to-slate-900 rounded-2xl shadow-2xl overflow-hidden" style="min-height: 72vh;">
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 shadow-sm flex items-center justify-between gap-2">
+        <button onclick="prevKisahSlide()"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Sebelumnya</span>
+        </button>
+        <div id="kisah-dots" class="flex items-center gap-1.5 flex-wrap justify-center"></div>
+        <button onclick="nextKisahSlide()"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gov-600 hover:bg-gov-700 text-white text-sm font-semibold transition shadow">
+          <span class="hidden sm:inline">Berikutnya</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-4 mt-auto">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+    <div><strong>Kisah 25 Nabi & Rasul</strong> &bull; Presentasi Interaktif dengan Narasi Suara</div>
+    <div>Belajar • Mendengar • Merenungkan • Mengamalkan</div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   DATA KISAH 25 NABI & RASUL (KRONOLOGIS & NARASI MENDALAM)
+   ============================================================ */
+const NABI_DATA = [
+  {
+    id: 1, nama: "1. Nabi Adam AS", arabic: "آدَمُ عَلَيْهِ السَّلَام",
+    ringkas: "Manusia pertama, khalifah pertama di muka bumi yang diajarkan ilmu nama-nama benda.",
+    color: "from-emerald-600 to-teal-700", icon: "user",
+    thumb: "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-1 • 1 dari 4", title:"Nabi Adam AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">🌍</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Adam AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">آدَمُ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Manusia Pertama & Khalifah Pertama di Muka Bumi</p><div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-xs text-slate-200"><span>▶</span> Tekan <b>Berikutnya</b> atau <b>→</b> untuk memulai</div></div>`,
+        narasi:"Nabi Adam Alaihissalam adalah manusia pertama yang diciptakan langsung oleh Allah Subhanahu Wa Ta'ala. Beliau merupakan bapak seluruh umat manusia dan khalifah pertama yang ditugaskan memakmurkan bumi." },
+      { kicker:"Kisah Nabi ke-1 • 2 dari 4", title:"Penciptaan Adam & Keangkuhan Iblis", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Saripati tanah dari berbagai penjuru bumi menjadi asal penciptaan Adam",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Allah SWT menciptakan Nabi Adam AS dari <strong>saripati tanah liat</strong> yang diambil dari berbagai penjuru bumi, lalu membentuknya dengan sempurna dan meniupkan ruh ciptaan-Nya.</p><div class="slide-card slide-card-highlight mb-3"><p class="text-emerald-200 font-semibold mb-1">✨ Kemuliaan Ilmu di Hadapan Malaikat</p><p class="text-sm">Allah mengajarkan kepada Adam <strong>nama-nama segala sesuatu</strong> (Al-Asma' kullaha) yang tidak diketahui para malaikat. Ketika diuji, Adam mampu menyebutkannya dengan fasih, membuktikan kelayakan manusia sebagai khalifah.</p></div><p class="text-sm text-slate-300">Allah memerintahkan seluruh malaikat bersujud sebagai bentuk penghormatan. Semua taat, kecuali <strong>Iblis</strong> (dari golongan jin) yang menyombongkan diri karena merasa lebih mulia diciptakan dari api dibandingkan Adam yang dari tanah.</p>`,
+        narasi:"Allah menciptakan Nabi Adam dari saripati tanah liat, lalu meniupkan ruh ke dalamnya. Allah memuliakan Adam dengan mengajarinya nama-nama seluruh benda di alam semesta, suatu ilmu yang tidak dimiliki para malaikat. Ketika Allah memerintahkan bersujud sebagai penghormatan, semua malaikat taat kecuali Iblis. Iblis menolak dengan sombong karena merasa dirinya lebih mulia diciptakan dari api." },
+      { kicker:"Kisah Nabi ke-1 • 3 dari 4", title:"Ujian Pohon Khuldi & Taubat di Bumi", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80",
+        illustrationCaption: "Surga penuh kenikmatan menjadi tempat tinggal pertama Adam dan Hawa",
+        illustrationPosition: "left",
+        content:`<p class="mb-3">Allah menciptakan Siti Hawa sebagai pendamping hidup Adam di Surga. Mereka dibebaskan menikmati seluruh kenikmatan surga, <strong>kecuali mendekati satu pohon terlarang</strong>.</p><div class="slide-card mb-3"><p class="text-amber-200 font-semibold mb-1">🐍 Tipu Daya Iblis</p><p class="text-sm">Iblis bersumpah palsu atas nama Allah bahwa buah pohon itu akan membuat mereka kekal seperti malaikat. Terlena oleh bujukan itu, Adam dan Hawa memakannya hingga terbukalah aurat mereka.</p></div><div class="slide-card slide-card-highlight"><p class="text-emerald-200 font-semibold mb-1">🤲 Doa Taubat yang Diabadikan (QS. Al-A'raf: 23)</p><p class="text-sm italic">"Rabbana zhalamna anfusana wa in lam taghfir lana wa tarhamna lanakunanna minal khasirin."</p><p class="text-xs text-slate-300 mt-1">Allah menerima taubat mereka dengan penuh kasih sayang, lalu menurunkan keduanya ke bumi untuk memulai peradaban manusia.</p></div>`,
+        narasi:"Di dalam surga, Allah menciptakan Hawa sebagai pendamping Adam. Mereka bebas menikmati segalanya kecuali satu pohon yang dilarang. Namun, Iblis bersumpah palsu dan membujuk keduanya bahwa buah itu akan membuat mereka hidup kekal. Setelah memakannya, keduanya tersadar dan segera bertaubat dengan penuh penyesalan: Ya Tuhan kami, kami telah menzalimi diri kami sendiri. Allah menerima taubat mereka dan menurunkan keduanya ke bumi sebagai khalifah." },
+      { kicker:"Kisah Nabi ke-1 • 4 dari 4", title:"Hikmah & Keteladanan Nabi Adam AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Bersegera Bertaubat</div><p class="text-xs">Kesalahan adalah sifat manusiawi, namun kemuliaan terletak pada kesadaran mengakui salah dan segera memohon ampun tanpa menyalahkan takdir.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Bahaya Kesombongan</div><p class="text-xs">Iblis terusir dari rahmat Allah bukan karena kurang beribadah, melainkan karena penyakit sombong dan merasa lebih baik dari makhluk lain.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Kemuliaan Ilmu</div><p class="text-xs">Derajat manusia diangkat di atas malaikat karena ilmu pengetahuan yang dibarengi dengan ketundukan kepada Sang Pencipta.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Waspada Bisikan Setan</div><p class="text-xs">Iblis selalu membungkus kemaksiatan dengan janji-janji manis yang tampak menguntungkan manusia.</p></div></div>`,
+        narasi:"Dari kisah Nabi Adam kita memetik empat hikmah besar: pertama, bersegera bertaubat dan mengakui kesalahan seperti Adam, bukan membangkang seperti Iblis. Kedua, kesombongan adalah sumber kehancuran. Ketiga, ilmu pengetahuan adalah kunci kemuliaan manusia sebagai khalifah. Keempat, kita harus selalu waspada terhadap tipu daya setan yang membungkus larangan Allah dengan janji manis." }
+    ]
+  },
+  {
+    id: 2, nama: "2. Nabi Idris AS", arabic: "إِدْرِيسُ عَلَيْهِ السَّلَام",
+    ringkas: "Manusia pertama yang menulis dengan pena, ahli ilmu perbintangan, dan diangkat ke tempat tinggi.",
+    color: "from-blue-600 to-indigo-700", icon: "pen-tool",
+    thumb: "https://images.unsplash.com/photo-1455390582262-044cdead277a?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-2 • 1 dari 3", title:"Nabi Idris AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1455390582262-044cdead277a?w=1600&q=80", bgOverlay: 0.75,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">✍️</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Idris AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">إِدْرِيسُ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Perintis Ilmu Tulis-Menulis & Nabi yang Diangkat ke Tempat Tinggi</p></div>`,
+        narasi:"Nabi Idris Alaihissalam adalah keturunan keenam dari Nabi Adam melalui jalur Syits. Nama aslinya adalah Khanukh, dan beliau dijuluki Idris karena sangat tekun mempelajari kitab-kitab suci yang diturunkan sebelumnya." },
+      { kicker:"Kisah Nabi ke-2 • 2 dari 3", title:"Pelopor Peradaban & Kedudukan Mulia", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=800&q=80",
+        illustrationCaption: "Tradisi literasi, menjahit pakaian, dan ilmu hitung bermula sejak masa Nabi Idris",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Allah SWT menganugerahkan kecerdasan luar biasa kepada Nabi Idris AS sehingga beliau menjadi pelopor berbagai cabang peradaban manusia:</p><div class="slide-card mb-3"><p class="text-emerald-200 font-semibold mb-1">📜 Kontribusi Peradaban Nabi Idris</p><ul class="text-sm space-y-1 mt-1"><li>• <strong>Menulis dengan pena:</strong> Manusia pertama yang mengenal baca-tulis secara sistematis.</li><li>• <strong>Menjahit pakaian:</strong> Mengajarkan manusia menjahit kain agar tidak lagi memakai kulit binatang mentah.</li><li>• <strong>Ilmu Hisab & Falak:</strong> Memahami ilmu berhitung dan pergerakan benda-benda langit.</li></ul></div><div class="slide-card slide-card-highlight"><p class="text-amber-200 font-semibold mb-1">☁️ Diangkat ke Tempat yang Tinggi (QS. Maryam: 56-57)</p><p class="text-sm">Karena ketekunan ibadahnya yang tiada henti dan kejujurannya, Allah mengangkat derajat dan kedudukan Nabi Idris ke tempat yang tinggi di langit.</p></div>`,
+        narasi:"Allah menganugerahkan kecerdasan luar biasa kepada Nabi Idris. Beliau adalah manusia pertama yang pandai menulis dengan pena, orang pertama yang menjahit pakaian dari kain sehingga manusia tidak lagi memakai kulit hewan mentah, serta ahli dalam ilmu hitung dan perbintangan. Karena ketekunan ibadah dan kejujurannya yang agung, Allah mengangkat Nabi Idris ke tempat yang sangat tinggi dan mulia." },
+      { kicker:"Kisah Nabi ke-2 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Idris AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Cinta Ilmu & Literasi</div><p class="text-xs">Membaca dan menulis adalah fondasi utama kemajuan peradaban umat manusia.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Keseimbangan Dunia-Akhirat</div><p class="text-xs">Nabi Idris ahli dalam keterampilan duniawi seperti menjahit, namun tidak pernah lalai dari ibadah malam dan siang.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Kejujuran (Shiddiq)</div><p class="text-xs">Al-Qur'an memuji beliau sebagai seorang nabi yang sangat jujur dan teguh memegang kebenaran.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Bekerja dengan Tangan Sendiri</div><p class="text-xs">Beliau mencari nafkah dari hasil jahitannya sendiri sambil terus berzikir di setiap tusukan jarumnya.</p></div></div>`,
+        narasi:"Pelajaran dari Nabi Idris adalah pentingnya mencintai ilmu pengetahuan dan budaya tulis-menulis. Selain itu, beliau mengajarkan keseimbangan hidup: giat bekerja mencari nafkah dengan keterampilan tangan sendiri tanpa pernah melupakan zikir dan ibadah kepada Allah." }
+    ]
+  },
+  {
+    id: 3, nama: "3. Nabi Nuh AS", arabic: "نُوحٌ عَلَيْهِ السَّلَام",
+    ringkas: "Rasul Ulul Azmi pertama yang berdakwah 950 tahun dan membangun bahtera raksasa.",
+    color: "from-cyan-600 to-blue-700", icon: "ship",
+    thumb: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-3 • 1 dari 4", title:"Nabi Nuh AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-600 to-blue-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">🚢</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Nuh AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">نُوحٌ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Rasul Ulul Azmi Pertama • Kesabaran Dakwah 950 Tahun</p></div>`,
+        narasi:"Nabi Nuh Alaihissalam adalah rasul pertama yang diutus ke muka bumi setelah manusia mulai menyembah berhala. Beliau termasuk golongan Rasul Ulul Azmi yang memiliki keteguhan hati luar biasa." },
+      { kicker:"Kisah Nabi ke-3 • 2 dari 4", title:"Awal Kemusyrikan & Dakwah 950 Tahun", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&q=80",
+        illustrationCaption: "Nabi Nuh menyeru kaumnya siang dan malam selama hampir sepuluh abad",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Kaum Nabi Nuh awalnya membuat patung orang-orang saleh (<em>Wadd, Suwa', Yaghuts, Ya'uq, dan Nasr</em>) untuk mengenang mereka. Namun generasi berikutnya justru <strong>menyembah patung-patung tersebut</strong>.</p><div class="slide-card mb-3"><p class="text-amber-200 font-semibold mb-1">⏳ Kesabaran Tanpa Batas</p><p class="text-sm">Nabi Nuh berdakwah selama <strong>950 tahun</strong> (QS. Al-'Ankabut: 14) secara sembunyi maupun terang-terangan. Namun kaumnya menyumbat telinga dengan jari dan menuduh beliau gila.</p></div><p class="text-sm text-slate-300">Para pembesar kaumnya menolak beriman karena enggan duduk sejajar dengan pengikut Nabi Nuh yang berasal dari kalangan rakyat jelata dan fakir miskin.</p>`,
+        narasi:"Kemusyrikan pertama di bumi bermula ketika kaum Nabi Nuh membuat patung orang-orang saleh untuk dikenang, lalu generasi berikutnya menyembahnya sebagai tuhan. Nabi Nuh berdakwah dengan penuh kesabaran selama sembilan ratus lima puluh tahun. Namun para pembesar kaumnya menolak beriman dan menyumbat telinga mereka, karena sombong tidak mau duduk sejajar dengan pengikut Nabi Nuh yang miskin." },
+      { kicker:"Kisah Nabi ke-3 • 3 dari 4", title:"Bahtera di Tengah Gurun & Banjir Bah", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=800&q=80",
+        illustrationCaption: "Gelombang air bah setinggi gunung menenggelamkan kaum yang ingkar",
+        illustrationPosition: "left",
+        content:`<div class="slide-card mb-3"><p class="text-emerald-200 font-semibold mb-1">🔨 Membangun Kapal di Daratan Kering</p><p class="text-sm">Allah memerintahkan Nabi Nuh membuat bahtera besar di bawah bimbingan wahyu. Kaumnya menertawakan beliau karena membangun kapal jauh dari lautan.</p></div><div class="slide-card slide-card-highlight"><p class="text-cyan-200 font-semibold mb-1">🌊 Datangnya Azab & Ujian Keluarga</p><p class="text-sm">Ketika air memancar dari bumi dan hujan turun lebat dari langit, Nabi Nuh menaikkan orang-orang beriman dan sepasang dari setiap jenis hewan. Putra beliau sendiri, <strong>Kan'an</strong>, menolak naik kapal karena merasa aman berlindung ke puncak gunung, hingga akhirnya ikut tenggelam.</p></div>`,
+        narasi:"Setelah ratusan tahun kaumnya tetap ingkar, Allah memerintahkan Nabi Nuh membuat kapal raksasa di daratan yang kering. Kaumnya mengejeknya setiap hari. Ketika tanda azab tiba, air memancar deras dari bumi dan langit mencurahkan hujan lebat. Nabi Nuh menaikkan orang-orang beriman serta sepasang dari setiap hewan. Tragisnya, putra beliau sendiri bernama Kan'an menolak ajakan ayahnya dan memilih lari ke puncak gunung, hingga akhirnya tenggelam bersama kaum yang kafir." },
+      { kicker:"Kisah Nabi ke-3 • 4 dari 4", title:"Hikmah & Keteladanan Nabi Nuh AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Keteguhan dalam Dakwah</div><p class="text-xs">Kebenaran tidak diukur dari banyaknya pengikut, melainkan dari ketaatan kita dalam menyampaikannya secara konsisten.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Iman Bukan Warisan Nasab</div><p class="text-xs">Meskipun Kan'an adalah putra kandung seorang nabi, ia tidak selamat karena menolak keimanan dan ketaatan.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Tunduk pada Perintah Allah</div><p class="text-xs">Membuat kapal di tengah gurun tampak tidak masuk akal bagi manusia, namun ketaatan penuh selalu berbuah keselamatan.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Kesetaraan Manusia</div><p class="text-xs">Dalam pandangan Islam, kemuliaan diukur dari ketakwaan, bukan status sosial atau kekayaan.</p></div></div>`,
+        narasi:"Hikmah dari kisah Nabi Nuh: pertama, kesabaran dan keteguhan dalam menyampaikan kebenaran meski hanya sedikit yang menerima. Kedua, keselamatan di sisi Allah ditentukan oleh iman dan amal, bukan ikatan darah semata, sebagaimana kisah putranya Kan'an. Ketiga, selalu menaati perintah Allah meskipun tampak mustahil menurut logika manusia." }
+    ]
+  },
+  {
+    id: 4, nama: "4. Nabi Hud AS", arabic: "هُودٌ عَلَيْهِ السَّلَام",
+    ringkas: "Diutus kepada kaum 'Ad yang bertubuh raksasa dan sombong dengan kemegahan arsitekturnya.",
+    color: "from-sky-600 to-cyan-700", icon: "wind",
+    thumb: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-4 • 1 dari 3", title:"Nabi Hud AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-sky-600 to-cyan-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">🌪️</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Hud AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">هُودٌ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Penyeru Tauhid di Negeri Al-Ahqaf (Kaum 'Ad)</p></div>`,
+        narasi:"Nabi Hud Alaihissalam diutus kepada kaum 'Ad yang mendiami wilayah Al-Ahqaf di bagian selatan Jazirah Arab. Kaum ini dikenal memiliki tubuh tinggi besar, kekuatan fisik luar biasa, serta peradaban arsitektur yang megah." },
+      { kicker:"Kisah Nabi ke-4 • 2 dari 3", title:"Keangkuhan Kaum 'Ad & Badai Tujuh Malam", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Bukit-bukit pasir Al-Ahqaf menjadi saksi binasanya kaum 'Ad yang angkuh",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Kaum 'Ad mendirikan bangunan-bangunan tinggi bertiang megah (<em>Iram</em>) dan menyembah berhala. Mereka dengan sombong berkata, <strong>"Siapakah yang lebih hebat kekuatannya daripada kami?"</strong></p><div class="slide-card mb-3"><p class="text-amber-200 font-semibold mb-1">☁️ Awan Hitam yang Disangka Hujan</p><p class="text-sm">Allah menguji mereka dengan kemarau panjang. Saat melihat awan hitam pekat mendekat, mereka bersorak mengira hujan akan turun. Nabi Hud mengingatkan bahwa itu adalah azab yang mereka tantang sendiri.</p></div><div class="slide-card slide-card-highlight"><p class="text-sky-200 font-semibold mb-1">🌪️ Angin Topan Sangat Dingin</p><p class="text-sm">Allah menimpakan angin topan kencang yang sangat dingin selama <strong>tujuh malam delapan hari terus-menerus</strong>, menghancurkan kaum 'Ad bagai batang kurma yang tumbang, sementara Nabi Hud dan pengikutnya diselamatkan.</p></div>`,
+        narasi:"Kaum 'Ad sangat membanggakan kekuatan fisik dan gedung-gedung tinggi mereka hingga menantang: Siapakah yang lebih kuat dari kami? Ketika Nabi Hud mengajak mereka bertauhid, mereka justru menantang datangnya azab. Allah mengirim kekeringan panjang, lalu mendatangkan awan hitam pekat. Mereka bersorak mengira akan turun hujan, padahal awan itu membawa angin topan sangat dingin yang menerjang selama tujuh malam delapan hari tanpa henti hingga membinasakan mereka." },
+      { kicker:"Kisah Nabi ke-4 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Hud AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Kekuatan Sejati Milik Allah</div><p class="text-xs">Kecanggihan teknologi, kekayaan, dan kekuatan fisik tidak akan sanggup menahan ketetapan Allah.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Bersyukur Atas Kemakmuran</div><p class="text-xs">Nikmat tanah yang subur dan kemakmuran seharusnya membuat manusia tunduk bersyukur, bukan lupa diri.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Berani Menyuarakan Kebenaran</div><p class="text-xs">Nabi Hud seorang diri menghadapi kaum yang kejam dengan penuh ketenangan dan tawakal kepada Allah.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Jangan Menantang Peringatan</div><p class="text-xs">Mengolok-olok peringatan agama hanya akan mengundang kerugian bagi diri sendiri.</p></div></div>`,
+        narasi:"Pelajaran dari kisah Nabi Hud: pertama, kekuatan fisik dan kemegahan peradaban manusia tidak ada artinya di hadapan kekuasaan Allah. Kedua, kemakmuran hidup harus disyukuri dengan ketaatan, bukan kesombongan. Ketiga, seorang mukmin harus berani menyuarakan kebenaran meski berada di tengah masyarakat yang menentang." }
+    ]
+  },
+  {
+    id: 5, nama: "5. Nabi Saleh AS", arabic: "صَالِحٌ عَلَيْهِ السَّلَام",
+    ringkas: "Diutus kepada kaum Tsamud dengan mukjizat unta betina yang keluar dari batu karang.",
+    color: "from-rose-600 to-red-700", icon: "mountain",
+    thumb: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-5 • 1 dari 3", title:"Nabi Saleh AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-rose-600 to-red-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">🐪</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Saleh AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">صَالِحٌ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Mukjizat Unta Betina di Negeri Kaum Tsamud (Al-Hijr)</p></div>`,
+        narasi:"Nabi Saleh Alaihissalam diutus kepada kaum Tsamud yang mendiami wilayah Al-Hijr. Kaum Tsamud mewarisi kejayaan kaum 'Ad dan memiliki keahlian luar biasa memahat gunung-gunung batu menjadi istana yang megah." },
+      { kicker:"Kisah Nabi ke-5 • 2 dari 3", title:"Mukjizat Unta Batu & Pengkhianatan Tsamud", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Kaum Tsamud memahat gunung batu menjadi tempat tinggal megah namun ingkar",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Kaum Tsamud menantang Nabi Saleh mengeluarkan <strong>seekor unta betina yang sedang hamil dari balik batu besar</strong>. Atas izin Allah, batu itu terbelah dan keluarlah unta mukjizat tersebut.</p><div class="slide-card mb-3"><p class="text-emerald-200 font-semibold mb-1">💧 Aturan Pembagian Air Sumur</p><p class="text-sm">Unta mukjizat itu menghasilkan susu melimpah untuk seluruh penduduk. Syaratnya hanya satu: air sumur dibagi bergiliran—satu hari untuk unta, satu hari untuk kaum Tsamud—dan unta itu tidak boleh disakiti.</p></div><div class="slide-card slide-card-highlight"><p class="text-amber-200 font-semibold mb-1">⚡ Pembunuhan Unta & Azab Suara Menggelegar</p><p class="text-sm">Dipimpin oleh <strong>Qudar bin Salif</strong>, mereka menyembelih unta itu. Tiga hari kemudian, suara gelegar dahsyat (<em>Ash-Shaihah</em>) dan gempa bumi membinasakan mereka di dalam rumah-rumah batu mereka.</p></div>`,
+        narasi:"Kaum Tsamud menantang Nabi Saleh mengeluarkan seekor unta betina yang sedang hamil dari celah batu besar. Dengan izin Allah, batu itu terbelah dan keluarlah unta tersebut. Unta itu memberi susu melimpah, dengan syarat air sumur dibagi bergiliran dan unta tidak boleh diganggu. Namun mereka justru menyembelih unta itu. Tiga hari kemudian, Allah mengirim suara gelegar dari langit dan gempa bumi dahsyat yang membinasakan kaum Tsamud." },
+      { kicker:"Kisah Nabi ke-5 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Saleh AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Menepati Kesepakatan</div><p class="text-xs">Melanggar janji dan aturan yang telah disepakati bersama akan mendatangkan kehancuran sosial.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Hati yang Keras</div><p class="text-xs">Mukjizat fisik sekalipun tidak akan bermanfaat bagi orang yang hatinya sudah tertutup oleh kesombongan.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Bahaya Pemimpin Sesat</div><p class="text-xs">Segelintir provokator yang diikuti masyarakat tanpa berpikir kritis dapat menyeret seluruh negeri ke dalam bencana.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Kasih Sayang pada Makhluk</div><p class="text-xs">Kezaliman terhadap hewan yang menjadi tanda kebesaran Allah menjadi sebab turunnya murka-Nya.</p></div></div>`,
+        narasi:"Pelajaran dari kisah Nabi Saleh: pertama, mukjizat nyata sekalipun tidak mampu meluluhkan hati yang tertutup kesombongan. Kedua, kita wajib menjaga amanah dan kesepakatan bersama. Ketiga, jangan mudah terhasut oleh segelintir provokator jahat yang mengajak pada kemaksiatan." }
+    ]
+  },
+  {
+    id: 6, nama: "6. Nabi Ibrahim AS", arabic: "إِبْرَاهِيمُ عَلَيْهِ السَّلَام",
+    ringkas: "Khalilullah (Kekasih Allah), bapak para nabi, penghancur berhala, dan pembangun Ka'bah.",
+    color: "from-amber-600 to-orange-700", icon: "flame",
+    thumb: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-6 • 1 dari 4", title:"Nabi Ibrahim AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-600 to-orange-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">🔥</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Ibrahim AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">إِبْرَاهِيمُ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Khalilullah (Kekasih Allah) & Bapak Para Nabi</p></div>`,
+        narasi:"Nabi Ibrahim Alaihissalam adalah salah satu Rasul Ulul Azmi yang mendapat gelar istimewa Khalilullah atau Kekasih Allah. Dari keturunan beliau lahirlah para nabi besar, termasuk Nabi Ismail, Nabi Ishaq, Nabi Musa, Nabi Isa, hingga Nabi Muhammad Shallallahu Alaihi Wasallam." },
+      { kicker:"Kisah Nabi ke-6 • 2 dari 4", title:"Pencarian Tuhan & Api yang Menjadi Dingin", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&q=80",
+        illustrationCaption: "Nabi Ibrahim merenungi bintang, bulan, dan matahari untuk membuktikan keesaan Allah",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Sejak muda di Babilonia, Ibrahim menggunakan akal sehatnya untuk membantah penyembahan bintang, bulan, matahari, dan patung buatan ayahnya sendiri, Azar.</p><div class="slide-card mb-3"><p class="text-amber-200 font-semibold mb-1">🪓 Strategi Menghancurkan Berhala</p><p class="text-sm">Ibrahim menghancurkan semua berhala kecil dan mengalungkan kapaknya pada berhala terbesar, menyadarkan kaumnya bahwa patung batu tak berdaya membela diri sendiri.</p></div><div class="slide-card slide-card-highlight"><p class="text-emerald-200 font-semibold mb-1">🔥 Mukjizat di Kobaran Api Raja Namrud</p><p class="text-sm">Raja Namrud membakar Ibrahim hidup-hidup. Namun Allah berfirman: <em>"Wahai api, jadilah dingin dan penyelamat bagi Ibrahim!"</em> Beliau keluar dari api tanpa terluka sedikit pun.</p></div>`,
+        narasi:"Di Babilonia, Nabi Ibrahim menggunakan logika cerdas untuk membuktikan bahwa bintang, bulan, matahari, dan patung batu bukanlah Tuhan karena semuanya lemah dan fana. Beliau menghancurkan berhala-berhala kecil dan menggantungkan kapaknya di leher berhala terbesar agar kaumnya berpikir. Raja Namrud murka dan membakar Ibrahim dalam kobaran api raksasa. Namun Allah memerintahkan api menjadi dingin dan menyelamatkan kekasih-Nya." },
+      { kicker:"Kisah Nabi ke-6 • 3 dari 4", title:"Membangun Ka'bah & Ujian Penyembelihan", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=800&q=80",
+        illustrationCaption: "Ka'bah di Makkah didirikan oleh Nabi Ibrahim dan putranya Nabi Ismail",
+        illustrationPosition: "left",
+        content:`<div class="slide-card mb-3"><p class="text-emerald-200 font-semibold mb-1">🕋 Mendirikan Baitullah (Ka'bah)</p><p class="text-sm">Atas perintah Allah, Nabi Ibrahim bersama putranya Nabi Ismail meninggikan fondasi Ka'bah di Makkah sebagai kiblat tauhid seluruh umat manusia dan pusat ibadah haji.</p></div><div class="slide-card slide-card-highlight"><p class="text-amber-200 font-semibold mb-1">🐑 Puncak Pengorbanan & Syariat Qurban</p><p class="text-sm">Allah menguji kecintaan Ibrahim lewat mimpi perintah menyembelih Ismail yang sangat dicintainya. Saat keduanya ikhlas berserah diri, Allah mengganti Ismail dengan seekor sembelihan besar dari surga.</p></div>`,
+        narasi:"Di lembah Makkah, Nabi Ibrahim bersama putranya Nabi Ismail meninggikan fondasi Ka'bah sebagai rumah ibadah tauhid pertama bagi manusia. Tak berhenti di situ, Allah menguji puncak cinta Nabi Ibrahim melalui perintah menyembelih putra kesayangannya, Ismail. Ketika ayah dan anak itu berserah diri penuh keikhlasan, Allah mengganti Ismail dengan seekor domba besar dari surga, yang menjadi cikal bakal syariat Idul Adha." },
+      { kicker:"Kisah Nabi ke-6 • 4 dari 4", title:"Hikmah & Keteladanan Nabi Ibrahim AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Tauhid yang Murni</div><p class="text-xs">Kecintaan kepada Allah harus ditempatkan di atas segala kecintaan duniawi, termasuk harta dan anak.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Berpikir Kritis & Rasional</div><p class="text-xs">Iman dalam Islam dibangun di atas perenungan akal sehat terhadap tanda-tanda kebesaran alam semesta.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Tawakal Mutlak</div><p class="text-xs">Mengucapkan <em>"Hasbunallahu wa ni'mal wakil"</em> saat dilempar ke api menghadirkan pertolongan langsung dari Allah.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Keluarga Qur'ani</div><p class="text-xs">Keteladanan orang tua dalam beribadah akan melahirkan generasi anak yang taat seperti Nabi Ismail dan Ishaq.</p></div></div>`,
+        narasi:"Dari kisah Nabi Ibrahim kita belajar: pertama, menempatkan cinta kepada Allah di atas segalanya. Kedua, menggunakan akal sehat untuk menemukan kebenaran tauhid. Ketiga, bertawakal penuh saat menghadapi ujian berat, karena Allah sanggup mengubah api yang membakar menjadi dingin dan menyelamatkan." }
+    ]
+  },
+  {
+    id: 7, nama: "7. Nabi Luth AS", arabic: "لُوطٌ عَلَيْهِ السَّلَام",
+    ringkas: "Keponakan Nabi Ibrahim yang berdakwah di negeri Sodom menentang penyimpangan moral.",
+    color: "from-indigo-600 to-violet-700", icon: "alert-triangle",
+    thumb: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-7 • 1 dari 3", title:"Nabi Luth AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">⚠️</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Luth AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">لُوطٌ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Penjaga Fitrah Manusia di Kota Sodom</p></div>`,
+        narasi:"Nabi Luth Alaihissalam adalah keponakan Nabi Ibrahim yang hijrah bersamanya, lalu diutus oleh Allah ke negeri Sodom di dekat Laut Mati untuk meluruskan kerusakan moral penduduknya." },
+      { kicker:"Kisah Nabi ke-7 • 2 dari 3", title:"Penyimpangan Kaum Sodom & Azab Negeri Terbalik", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Kawasan Laut Mati menjadi pelajaran abadi atas runtuhnya moralitas kaum Sodom",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Penduduk Sodom melakukan kejahatan merampok musafir serta perbuatan keji <strong>penyimpangan seksual sesama jenis</strong> yang belum pernah dilakukan umat mana pun sebelumnya.</p><div class="slide-card mb-3"><p class="text-emerald-200 font-semibold mb-1">👼 Kedatangan Para Malaikat Tamu</p><p class="text-sm">Allah mengutus malaikat berwujud pemuda tampan ke rumah Nabi Luth. Kaum Sodom mengepung rumah beliau hendak berbuat jahat, namun mata mereka dibutakan oleh malaikat.</p></div><div class="slide-card slide-card-highlight"><p class="text-amber-200 font-semibold mb-1">🌋 Hujan Batu Sijjil & Negeri Dibalikkan</p><p class="text-sm">Nabi Luth dan putrinya diperintahkan keluar pada akhir malam tanpa menoleh ke belakang. Saat fajar tiba, bumi Sodom diangkat, dibalikkan, dan dihujani batu tanah liat yang terbakar. Istri Nabi Luth ikut binasa karena berkhianat.</p></div>`,
+        narasi:"Penduduk Sodom gemar merampok musafir dan melakukan perbuatan keji penyimpangan seksual sesama jenis. Nabi Luth menyeru mereka kembali kepada fitrah yang suci, tetapi mereka justru mengancam akan mengusir beliau. Allah mengutus para malaikat berwujud pemuda tampan sebagai tamu Nabi Luth. Ketika kaum Sodom mengepung rumah beliau, malaikat membutakan mata mereka dan memerintahkan Nabi Luth pergi sebelum fajar tanpa menoleh. Saat subuh tiba, negeri Sodom dibalikkan dan dihujani batu panas, termasuk istri Nabi Luth yang berkhianat." },
+      { kicker:"Kisah Nabi ke-7 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Luth AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Menjaga Fitrah Kesucian</div><p class="text-xs">Islam memuliakan pernikahan yang sah antara laki-laki dan perempuan untuk menjaga martabat dan kelangsungan keturunan.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Tidak Menormalisasi Maksiat</div><p class="text-xs">Ketika kemaksiatan dianggap wajar dan dilakukan terang-terangan oleh masyarakat, bencana sosial pasti mengintai.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Teguh Meski Minoritas</div><p class="text-xs">Nabi Luth tetap teguh memegang prinsip moral meski seluruh penduduk kota dan istrinya sendiri menentangnya.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Memuliakan Tamu</div><p class="text-xs">Nabi Luth berjuang sekuat tenaga melindungi kehormatan dan keselamatan tamu-tamu yang singgah di rumahnya.</p></div></div>`,
+        narasi:"Pelajaran dari kisah Nabi Luth: pertama, kewajiban menjaga fitrah kesucian diri dan keluarga dari perilaku menyimpang. Kedua, tidak boleh menormalisasi kemaksiatan di tengah masyarakat. Ketiga, keteguhan mempertahankan prinsip kebenaran meski sendirian, serta kewajiban memuliakan dan melindungi tamu." }
+    ]
+  },
+  {
+    id: 8, nama: "8. Nabi Ismail AS", arabic: "إِسْمَاعِيلُ عَلَيْهِ السَّلَام",
+    ringkas: "Putra Nabi Ibrahim dan Siti Hajar, asal mula air Zamzam, dan leluhur bangsa Arab.",
+    color: "from-teal-600 to-emerald-700", icon: "droplet",
+    thumb: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-8 • 1 dari 3", title:"Nabi Ismail AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-teal-600 to-emerald-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">💧</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Ismail AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">إِسْمَاعِيلُ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Teladan Ketaatan Anak & Sejarah Lahirnya Mata Air Zamzam</p></div>`,
+        narasi:"Nabi Ismail Alaihissalam adalah putra sulung Nabi Ibrahim dari istrinya Siti Hajar. Beliau dikenal sebagai pribadi yang sangat penyabar, santun, menepati janji, dan menjadi leluhur Nabi Muhammad Shallallahu Alaihi Wasallam." },
+      { kicker:"Kisah Nabi ke-8 • 2 dari 3", title:"Lembah Makkah, Zamzam, & Jawaban Ketaatan", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=800&q=80",
+        illustrationCaption: "Ibadah Sa'i antara bukit Shafa dan Marwah mengenang ikhtiar ibunda Nabi Ismail",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Atas wahyu Allah, bayi Ismail dan ibunya Siti Hajar ditempatkan di lembah Makkah yang tandus. Saat kehabisan air, Siti Hajar berlari 7 kali antara bukit <strong>Shafa dan Marwah</strong> hingga Malaikat Jibril memancarkan <strong>mata air Zamzam</strong> di dekat kaki Ismail.</p><div class="slide-card slide-card-highlight"><p class="text-emerald-200 font-semibold mb-1">🤲 Dialog Penuh Keikhlasan (QS. As-Saffat: 102)</p><p class="text-sm">Saat menginjak remaja dan ayahnya menyampaikan perintah Allah untuk menyembelihnya, Ismail menjawab dengan mantap: <em>"Wahai ayahku, kerjakanlah apa yang diperintahkan kepadamu; insya Allah engkau akan mendapatiku termasuk orang-orang yang sabar."</em></p></div>`,
+        narasi:"Sewaktu masih bayi, Ismail dan ibunya Siti Hajar ditinggalkan Nabi Ibrahim di lembah Makkah yang gersang atas perintah Allah. Ketika persediaan air habis, Siti Hajar berlari-lari kecil tujuh kali antara bukit Shafa dan Marwah mencari air, hingga Allah memancarkan mata air Zamzam melalui hentakan sayap Malaikat Jibril di dekat kaki Ismail. Ketika tumbuh remaja dan diuji dengan perintah penyembelihan, Ismail menjawab dengan penuh ketabahan agar ayahnya melaksanakan perintah Allah tanpa ragu." },
+      { kicker:"Kisah Nabi ke-8 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Ismail AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Bakti Anak kepada Orang Tua</div><p class="text-xs">Ketaatan Ismail kepada ayahnya lahir dari keyakinan bahwa perintah orang tua sejalan dengan ridha Allah.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Ikhtiar & Tawakal (Sa'i)</div><p class="text-xs">Pertolongan Allah seperti air Zamzam turun setelah manusia berikhtiar maksimal seperti perjuangan Siti Hajar.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Jujur Menepati Janji</div><p class="text-xs">Al-Qur'an secara khusus memuji Nabi Ismail sebagai sosok yang benar janjinya (<em>Shadiqal Wa'di</em>).</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Mengajak Keluarga Shalat</div><p class="text-xs">Nabi Ismail selalu memerintahkan keluarga dan kaumnya untuk mendirikan shalat serta menunaikan zakat.</p></div></div>`,
+        narasi:"Pelajaran dari kisah Nabi Ismail: pertama, bakti dan ketaatan seorang anak kepada orang tua dalam kebaikan. Kedua, pentingnya menggabungkan ikhtiar maksimal dan tawakal sebagaimana simbol ibadah Sa'i dan air Zamzam. Ketiga, menjadi pribadi yang selalu menepati janji dan menjaga ibadah keluarga." }
+    ]
+  },
+  {
+    id: 9, nama: "9. Nabi Ishaq AS", arabic: "إِسْحَاقُ عَلَيْهِ السَّلَام",
+    ringkas: "Putra Nabi Ibrahim dan Siti Sarah yang lahir di usia senja sebagai kabar gembira malaikat.",
+    color: "from-orange-600 to-amber-700", icon: "sprout",
+    thumb: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-9 • 1 dari 3", title:"Nabi Ishaq AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-orange-600 to-amber-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">🌱</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Ishaq AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">إِسْحَاقُ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Kabar Gembira di Usia Senja & Leluhur Para Nabi Bani Israil</p></div>`,
+        narasi:"Nabi Ishaq Alaihissalam adalah putra kedua Nabi Ibrahim yang lahir dari istrinya Siti Sarah. Beliau diutus berdakwah di negeri Kan'an atau Palestina dan menjadi leluhur seluruh nabi dari kalangan Bani Israil." },
+      { kicker:"Kisah Nabi ke-9 • 2 dari 3", title:"Kabar Gembira Malaikat & Keberkahan Keturunan", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Negeri Kan'an yang diberkahi menjadi tempat dakwah Nabi Ishaq AS",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Ketika para malaikat singgah di rumah Nabi Ibrahim sebelum menuju negeri Sodom, mereka menyampaikan <strong>kabar gembira kelahiran Ishaq</strong>, dan setelah Ishaq akan lahir cucunya, <strong>Ya'qub</strong>.</p><div class="slide-card mb-3"><p class="text-amber-200 font-semibold mb-1">✨ Kuasa Allah Melampaui Hukum Alam</p><p class="text-sm">Siti Sarah sempat terkejut dan tertawa kagum karena beliau sudah lanjut usia dan mandul, sementara Nabi Ibrahim pun telah berumur sekitar 100 tahun. Namun bagi Allah, segala sesuatu mudah terwujud.</p></div><div class="slide-card slide-card-highlight"><p class="text-emerald-200 font-semibold mb-1">🌿 Pemimpin yang Memberi Petunjuk</p><p class="text-sm">Allah menganugerahkan kepada Nabi Ishaq ilmu, hikmah, serta hati yang bersih untuk membimbing penduduk Kan'an agar senantiasa berbuat kebajikan dan mendirikan shalat.</p></div>`,
+        narasi:"Kelahiran Nabi Ishaq merupakan bukti kekuasaan Allah yang melampaui batas logika manusia. Para malaikat datang membawa kabar gembira bahwa Siti Sarah yang telah lanjut usia dan mandul akan melahirkan seorang putra bernama Ishaq, serta kelak lahir cucu bernama Ya'qub. Setelah dewasa, Nabi Ishaq melanjutkan estafet dakwah ayahnya di tanah Kan'an dengan penuh kebijaksanaan dan kasih sayang." },
+      { kicker:"Kisah Nabi ke-9 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Ishaq AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Jangan Putus Asa Berdoa</div><p class="text-xs">Keterbatasan usia dan fisik manusia tidak pernah membatasi kuasa Allah dalam mengabulkan doa hamba-Nya.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Estafet Kebaikan Keluarga</div><p class="text-xs">Kesalehan yang dijaga secara turun-temurun melahirkan generasi penerus yang membawa keberkahan bagi umat.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Kerukunan Persaudaraan</div><p class="text-xs">Nabi Ishaq dan saudaranya Nabi Ismail saling menghormati dan bersama-sama memakamkan ayahanda mereka dengan penuh bakti.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Kepemimpinan Bijaksana</div><p class="text-xs">Al-Qur'an menyebut Nabi Ishaq sebagai pemimpin yang membimbing manusia dengan perintah dan wahyu Allah.</p></div></div>`,
+        narasi:"Pelajaran dari kisah Nabi Ishaq: pertama, tidak boleh berputus asa dari rahmat dan pertolongan Allah meski keadaan tampak mustahil. Kedua, pentingnya membangun kesinambungan pendidikan agama dalam keluarga. Ketiga, menjaga kerukunan persaudaraan demi meneruskan perjuangan kebaikan." }
+    ]
+  },
+  {
+    id: 10, nama: "10. Nabi Ya'qub AS", arabic: "يَعْقُوبُ عَلَيْهِ السَّلَام",
+    ringkas: "Bergelar Israil (Hamba Allah), ayah 12 suku Bani Israil yang teruji kesabarannya.",
+    color: "from-amber-600 to-yellow-700", icon: "users",
+    thumb: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-10 • 1 dari 3", title:"Nabi Ya'qub AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-600 to-yellow-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">👨‍👦</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Ya'qub AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">يَعْقُوبُ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Bergelar Israil • Teladan Kesabaran Indah (Shabrun Jamil)</p></div>`,
+        narasi:"Nabi Ya'qub Alaihissalam adalah putra Nabi Ishaq yang memiliki gelar Israil, artinya hamba pilihan Allah. Dari kedua belas putra beliau lahirlah dua belas suku besar Bani Israil." },
+      { kicker:"Kisah Nabi ke-10 • 2 dari 3", title:"Ujian Perpisahan & Wasiat Tauhid Menjelang Wafat", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Bertahun-tahun berpisah dari Yusuf tidak menggoyahkan prasangka baik Nabi Ya'qub",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Nabi Ya'qub mengalami ujian batin yang sangat berat ketika putra kesayangannya, <strong>Yusuf</strong>, direkayasa hilang oleh saudara-saudaranya sendiri, disusul kemudian oleh hilangnya Bunyamin di Mesir.</p><div class="slide-card mb-3"><p class="text-amber-200 font-semibold mb-1">🤲 Mengadu Hanya kepada Allah (QS. Yusuf: 86)</p><p class="text-sm">Meski menangis hingga matanya memutih karena sedih, beliau tidak pernah mengeluh kepada manusia: <em>"Sesungguhnya hanyalah kepada Allah aku mengadukan kesusahan dan kesedihanku."</em></p></div><div class="slide-card slide-card-highlight"><p class="text-emerald-200 font-semibold mb-1">🕊️ Pertemuan & Wasiat Terakhir</p><p class="text-sm">Allah memulihkan penglihatan beliau lewat baju gamis Yusuf dan mempertemukan kembali seluruh keluarganya. Menjelang wafat, wasiat utama beliau kepada anak-anaknya adalah menjaga keislaman hingga akhir hayat.</p></div>`,
+        narasi:"Nabi Ya'qub diuji dengan perpisahan bertahun-tahun dari putra tercintanya, Yusuf, akibat kecemburuan saudara-saudaranya. Meski kesedihan mendalam membuat kedua matanya memutih, beliau tetap menerapkan kesabaran yang indah dan berkata: Sesungguhnya hanyalah kepada Allah aku mengadukan kesusahan dan kesedihanku. Pada akhirnya, Allah mengembalikan penglihatannya dan mempertemukan kembali seluruh keluarganya dalam kebahagiaan." },
+      { kicker:"Kisah Nabi ke-10 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Ya'qub AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Shabrun Jamil (Sabar Indah)</div><p class="text-xs">Kesabaran sejati bukan berarti tidak boleh bersedih, melainkan menahan lisan agar tidak berkeluh kesah menyalahkan takdir.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Prasangka Baik kepada Allah</div><p class="text-xs">Nabi Ya'qub melarang anak-anaknya berputus asa dari rahmat Allah dalam mencari Yusuf dan Bunyamin.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Prioritas Iman Anak</div><p class="text-xs">Kekhawatiran terbesar orang tua saleh menjelang wafat adalah apa yang akan disembah anak-anaknya sepeninggalnya.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Kelembutan Memaafkan</div><p class="text-xs">Beliau langsung memintakan ampunan kepada Allah bagi putra-putranya yang telah berbuat salah.</p></div></div>`,
+        narasi:"Pelajaran dari kisah Nabi Ya'qub: pertama, menerapkan kesabaran indah dengan mengadukan segala kesedihan hanya kepada Allah. Kedua, tidak pernah berputus asa dari rahmat Allah meski cobaan berlangsung bertahun-tahun. Ketiga, memastikan akidah dan keimanan anak-anak tetap terjaga sebagai warisan paling berharga." }
+    ]
+  },
+  {
+    id: 11, nama: "11. Nabi Yusuf AS", arabic: "يُوسُفُ عَلَيْهِ السَّلَام",
+    ringkas: "Dari dasar sumur dan penjara Mesir hingga menjadi Bendahara Negeri yang pemaaf.",
+    color: "from-emerald-600 to-lime-700", icon: "sun",
+    thumb: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-11 • 1 dari 4", title:"Nabi Yusuf AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-600 to-lime-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">🌟</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Yusuf AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">يُوسُفُ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Ahsanul Qashash (Sebaik-baik Kisah dalam Al-Qur'an)</p></div>`,
+        narasi:"Nabi Yusuf Alaihissalam adalah putra Nabi Ya'qub yang kisahnya diabadikan secara utuh dalam satu surah khusus di Al-Qur'an dan disebut sebagai Ahsanul Qashash atau sebaik-baik kisah." },
+      { kicker:"Kisah Nabi ke-11 • 2 dari 4", title:"Dasar Sumur & Ujian Kesucian di Mesir", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Perjalanan hidup Nabi Yusuf: dari sumur tua, istana Al-Aziz, hingga penjara",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Karena mimpi <strong>sebelas bintang, matahari, dan bulan bersujud kepadanya</strong>, saudara-saudara Yusuf merasa iri lalu membuangnya ke dasar sumur tua hingga dijual sebagai budak di Mesir.</p><div class="slide-card slide-card-highlight"><p class="text-emerald-200 font-semibold mb-1">🛡️ Memilih Penjara daripada Kemaksiatan</p><p class="text-sm">Tumbuh menjadi pemuda rupawan dan amanah di rumah pembesar Mesir (Al-Aziz), Yusuf digoda oleh Zulaikha. Beliau menjaga kehormatannya dan berdoa: <em>"Wahai Tuhanku, penjara lebih aku sukai daripada memenuhi ajakan mereka."</em> Beliau pun dipenjara meski tidak bersalah.</p></div>`,
+        narasi:"Sejak kecil, Nabi Yusuf bermimpi melihat sebelas bintang, matahari, dan bulan bersujud kepadanya. Karena iri hati, saudara-saudaranya membuang Yusuf ke dasar sumur hingga ditemukan kafilah dan dijual sebagai budak di Mesir. Di rumah pembesar Mesir, Yusuf diuji dengan godaan Zulaikha. Demi menjaga kesucian diri, Yusuf lebih memilih masuk penjara daripada berbuat dosa." },
+      { kicker:"Kisah Nabi ke-11 • 3 dari 4", title:"Takwil Mimpi Raja & Pemaafan Agung", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&q=80",
+        illustrationCaption: "Kebijaksanaan ekonomi Nabi Yusuf menyelamatkan Mesir dari paceklik 7 tahun",
+        illustrationPosition: "left",
+        content:`<div class="slide-card mb-3"><p class="text-amber-200 font-semibold mb-1">🌾 Menyelamatkan Mesir dari Kelaparan</p><p class="text-sm">Nabi Yusuf menakwilkan mimpi Raja Mesir tentang 7 sapi gemuk dimakan 7 sapi kurus sebagai 7 tahun masa panen diikuti 7 tahun paceklik. Setelah nama baiknya dibersihkan, beliau diangkat menjadi <strong>Bendahara Negara</strong>.</p></div><div class="slide-card slide-card-highlight"><p class="text-emerald-200 font-semibold mb-1">🤝 Memaafkan Tanpa Dendam</p><p class="text-sm">Saat saudara-saudaranya datang meminta bahan pangan, Nabi Yusuf memaafkan seluruh kesalahan masa lalu mereka: <em>"Pada hari ini tidak ada cercaan terhadap kalian, mudah-mudahan Allah mengampuni kalian."</em></p></div>`,
+        narasi:"Dari balik penjara, Allah memberi Nabi Yusuf kemampuan menakwilkan mimpi Raja Mesir tentang tujuh tahun masa subur yang akan disusul tujuh tahun masa paceklik hebat. Setelah terbukti tidak bersalah, Yusuf diangkat menjadi Bendahara Negara dan berhasil mengelola pangan sehingga menyelamatkan rakyat dari kelaparan. Ketika saudara-saudaranya datang meminta bantuan, Yusuf memaafkan mereka sepenuhnya tanpa menyimpan dendam sedikit pun." },
+      { kicker:"Kisah Nabi ke-11 • 4 dari 4", title:"Hikmah & Keteladanan Nabi Yusuf AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Menjaga Kehormatan Diri</div><p class="text-xs">Takwa sejati diuji ketika seseorang memiliki peluang berbuat dosa secara tersembunyi namun memilih takut kepada Allah.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Rencana Allah Selalu Indah</div><p class="text-xs">Sumur dan penjara bukanlah akhir nasib Yusuf, melainkan jalan yang Allah susun untuk mengantarkannya ke puncak kemuliaan.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Manajemen & Amanah</div><p class="text-xs">Kepemimpinan membutuhkan kecerdasan perencanaan, kejujuran, dan kepedulian terhadap kesejahteraan rakyat.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Jiwa Besar Memaafkan</div><p class="text-xs">Memaafkan saat berada di posisi berkuasa untuk membalas adalah puncak akhlak mulia.</p></div></div>`,
+        narasi:"Hikmah dari kisah Nabi Yusuf: pertama, menjaga kesucian diri dan takwa meski mendapat godaan berat. Kedua, yakin bahwa setiap ujian yang menimpa orang sabar adalah skenario Allah menuju kemuliaan. Ketiga, menjadi pemimpin yang amanah dan visioner, serta memiliki jiwa besar untuk memaafkan orang yang pernah menzalimi." }
+    ]
+  },
+  {
+    id: 12, nama: "12. Nabi Ayyub AS", arabic: "أَيُّوبُ عَلَيْهِ السَّلَام",
+    ringkas: "Simbol puncak kesabaran menghadapi hilangnya harta, anak, dan penyakit kulit bertahun-tahun.",
+    color: "from-slate-600 to-gray-700", icon: "heart-pulse",
+    thumb: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-12 • 1 dari 3", title:"Nabi Ayyub AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-slate-600 to-gray-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">💚</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Ayyub AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">أَيُّوبُ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Simbol Ketabahan & Kesabaran Terbaik di Muka Bumi</p></div>`,
+        narasi:"Nabi Ayyub Alaihissalam adalah keturunan Nabi Ishaq yang tinggal di negeri Hauran, Syam. Beliau awalnya dianugerahi kekayaan melimpah, tanah luas, anak-anak yang banyak, dan kesehatan prima, namun tetap sangat dermawan." },
+      { kicker:"Kisah Nabi ke-12 • 2 dari 3", title:"Ujian Berlapis & Doa Penuh Adab", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Mata air sejuk memancar dari hentakan kaki Nabi Ayyub sebagai obat kesembuhan",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Allah menguji Nabi Ayyub secara bertahap: seluruh harta dan ternaknya musnah, anak-anaknya wafat tertimpa reruntuhan, dan tubuhnya ditimpa <strong>penyakit kulit berat selama bertahun-tahun</strong> hingga dijauhi kerabatnya, kecuali istrinya yang setia (Rahmah).</p><div class="slide-card slide-card-highlight"><p class="text-emerald-200 font-semibold mb-1">🤲 Adab Munajat & Kesembuhan (QS. Al-Anbiya: 83)</p><p class="text-sm">Dengan penuh adab tanpa mendikte Allah, beliau berdoa: <em>"Ya Tuhanku, sesungguhnya aku telah ditimpa penyakit dan Engkau adalah Tuhan Yang Maha Penyayang di antara semua penyayang."</em> Allah memerintahkan beliau menghentakkan kaki ke tanah hingga memancar mata air sejuk untuk mandi dan minum, lalu menyembuhkan dan melipatgandakan kembali harta serta keluarganya.</p></div>`,
+        narasi:"Untuk membuktikan ketulusan imannya, Allah menguji Nabi Ayyub dengan kehilangan seluruh harta benda, wafatnya semua anak-anaknya, serta penyakit kulit parah selama bertahun-tahun. Meski dijauhi banyak orang, hati dan lisan beliau tidak pernah berhenti berzikir. Beliau berdoa dengan penuh adab: Ya Tuhanku, aku telah ditimpa penyakit, dan Engkau Maha Penyayang. Allah pun memerintahkan beliau menghentakkan kaki hingga memancar mata air sejuk yang menyembuhkan penyakitnya dan mengembalikan seluruh nikmatnya berlipat ganda." },
+      { kicker:"Kisah Nabi ke-12 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Ayyub AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Syukur Saat Lapang, Sabar Saat Sempit</div><p class="text-xs">Kekayaan tidak membuat Nabi Ayyub sombong, dan kemiskinan serta sakit tidak membuatnya berpaling dari Allah.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Kesantunan dalam Berdoa</div><p class="text-xs">Nabi Ayyub hanya mengadukan keadaannya dan memuji kasih sayang Allah tanpa pernah memprotes ujian-Nya.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Kesetiaan Pasangan Hidup</div><p class="text-xs">Kesetiaan sang istri merawat Nabi Ayyub di masa sakit menjadi teladan pengabdian dalam rumah tangga.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Akhir Indah bagi Orang Sabar</div><p class="text-xs">Setiap ujian memiliki batas waktu; jika dihadapi dengan sabar, Allah akan menggantinya dengan rahmat berlipat ganda.</p></div></div>`,
+        narasi:"Pelajaran dari kisah Nabi Ayyub: pertama, tetap bersyukur saat kaya dan tetap bersabar saat diuji sakit atau kehilangan. Kedua, menjaga kesantunan dan adab kepada Allah saat berdoa. Ketiga, meyakini bahwa di balik kesabaran yang tulus, Allah pasti mendatangkan kesembuhan dan ganti yang berlipat ganda." }
+    ]
+  },
+  {
+    id: 13, nama: "13. Nabi Syu'aib AS", arabic: "شُعَيْبٌ عَلَيْهِ السَّلَام",
+    ringkas: "Khatibul Anbiya (Ahli Pidato Para Nabi) yang menentang kecurangan bisnis kaum Madyan.",
+    color: "from-lime-600 to-green-700", icon: "scale",
+    thumb: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-13 • 1 dari 3", title:"Nabi Syu'aib AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-lime-600 to-green-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">⚖️</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Syu'aib AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">شُعَيْبٌ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Khatibul Anbiya • Penegak Kejujuran Ekonomi di Negeri Madyan</p></div>`,
+        narasi:"Nabi Syu'aib Alaihissalam diutus kepada penduduk Madyan dan Aikah. Beliau dijuluki Khatibul Anbiya atau Ahli Pidato Para Nabi karena kefasihan bahasa dan kekuatan argumentasinya dalam menyentuh hati manusia." },
+      { kicker:"Kisah Nabi ke-13 • 2 dari 3", title:"Korupsi Timbangan & Azab Hari Berawan", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Kejujuran dalam takaran dan timbangan menjadi pesan utama dakwah Nabi Syu'aib",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Penduduk Madyan hidup makmur di jalur perdagangan, namun mereka menyembah pohon Aikah dan <strong>mengurangi takaran serta timbangan</strong> saat berjual beli, serta merampas hak orang lain.</p><div class="slide-card mb-3"><p class="text-emerald-200 font-semibold mb-1">⚖️ Prinsip Ekonomi Berkah (QS. Hud: 86)</p><p class="text-sm">Nabi Syu'aib menasihati mereka: <em>"Sisa keuntungan yang halal dari Allah lebih baik bagimu jika kamu orang-orang yang beriman."</em> Namun kaumnya mengejek bahwa shalat Syu'aib tidak berhak mengatur urusan harta mereka.</p></div><div class="slide-card slide-card-highlight"><p class="text-amber-200 font-semibold mb-1">🔥 Azab Panas Terik & Awan Berapi</p><p class="text-sm">Allah menimpakan hawa panas menyengat selama 7 hari. Saat mereka berlindung di bawah gumpalan awan hitam, awan itu justru menjatuhkan percikan api disertai gempa bumi dahsyat yang membinasakan mereka.</p></div>`,
+        narasi:"Penduduk Madyan adalah masyarakat pedagang yang makmur, namun mereka menyembah pohon Aikah dan terbiasa berbuat curang dengan mengurangi takaran serta timbangan. Nabi Syu'aib menyeru mereka agar beribadah kepada Allah dan berbisnis secara jujur, karena keuntungan sedikit yang halal jauh lebih berkah daripada harta melimpah dari kecurangan. Mereka justru mengejek dan mengancam merajam beliau. Akhirnya, Allah menurunkan azab panas menyengat diikuti awan berapi dan gempa bumi yang menghancurkan negeri mereka." },
+      { kicker:"Kisah Nabi ke-13 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Syu'aib AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Ibadah & Muamalah Menyatu</div><p class="text-xs">Agama tidak hanya mengatur urusan masjid dan shalat, tetapi juga wajib mengatur kejujuran di pasar dan dunia bisnis.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Keberkahan Harta Halal</div><p class="text-xs">Keuntungan yang diperoleh dengan jujur akan membawa ketenangan dan keberkahan dari Allah.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Tidak Merusak Hak Publik</div><p class="text-xs">Nabi Syu'aib melarang kaumnya duduk di jalan-jalan untuk menakut-nakuti musafir dan merampas hak orang lain.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Komunikasi yang Menyentuh</div><p class="text-xs">Menyampaikan kebenaran dengan bahasa yang santun, logis, dan menggugah hati nurani.</p></div></div>`,
+        narasi:"Pelajaran dari kisah Nabi Syu'aib: pertama, ibadah ritual harus tercermin dalam kejujuran berbisnis dan bermuamalah. Kedua, keuntungan halal jauh lebih berkah daripada harta hasil kecurangan. Ketiga, menyampaikan kebenaran hendaknya dilakukan dengan bahasa yang fasih, logis, dan menyentuh hati." }
+    ]
+  },
+  {
+    id: 14, nama: "14. Nabi Musa AS", arabic: "مُوسَى عَلَيْهِ السَّلَام",
+    ringkas: "Kalimullah (Nabi yang diajak bicara langsung oleh Allah), pembebas Bani Israil dari Fir'aun.",
+    color: "from-purple-600 to-pink-700", icon: "waves",
+    thumb: "https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-14 • 1 dari 4", title:"Nabi Musa AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-purple-600 to-pink-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">🌊</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Musa AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">مُوسَى عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Kalimullah • Pembebas Bani Israil & Penerima Kitab Taurat</p></div>`,
+        narasi:"Nabi Musa Alaihissalam adalah nabi yang paling banyak disebut namanya dalam Al-Qur'an. Beliau termasuk Rasul Ulul Azmi yang mendapat gelar Kalimullah karena Allah berbicara langsung kepadanya di Bukit Thur." },
+      { kicker:"Kisah Nabi ke-14 • 2 dari 4", title:"Peti di Sungai Nil & Wahyu di Bukit Thur", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Sungai Nil menghanyutkan peti bayi Musa tepat ke pangkuan istri Fir'aun, Asiyah",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Fir'aun membantai bayi laki-laki Bani Israil karena takut takhtanya direbut. Atas ilham Allah, ibunda Musa menghanyutkan bayinya di <strong>Sungai Nil</strong>, hingga ditemukan dan diasuh penuh kasih oleh <strong>Asiyah</strong>, istri Fir'aun sendiri.</p><div class="slide-card slide-card-highlight"><p class="text-emerald-200 font-semibold mb-1">🔥 Panggilan Kenabian di Lembah Suci Thuwa</p><p class="text-sm">Setelah dewasa dan sempat menetap di Madyan bersama Nabi Syu'aib, Musa melihat api di Bukit Thur. Di sanalah Allah memanggilnya secara langsung, memberinya mukjizat <strong>tongkat yang berubah menjadi ular</strong> dan <strong>tangan yang bercahaya putih</strong>, serta mengutusnya menasihati Fir'aun dengan lemah lembut.</p></div>`,
+        narasi:"Ketika Fir'aun memerintahkan pembunuhan seluruh bayi laki-laki Bani Israil, Allah mengilhamkan ibunda Musa untuk menghanyutkan bayinya di Sungai Nil. Peti itu justru ditemukan oleh Asiyah, istri Fir'aun, sehingga Musa dibesarkan di dalam istana musuhnya sendiri. Setelah dewasa dan menetap di Madyan, Allah memanggil Musa secara langsung di Bukit Thur, memberinya mukjizat tongkat menjadi ular dan tangan bercahaya, lalu memerintahkannya berdakwah kepada Fir'aun." },
+      { kicker:"Kisah Nabi ke-14 • 3 dari 4", title:"Membelah Laut Merah & Kitab Taurat", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=800&q=80",
+        illustrationCaption: "Laut Merah terbelah menjadi dua belas jalan kering bagi Bani Israil",
+        illustrationPosition: "left",
+        content:`<div class="slide-card mb-3"><p class="text-cyan-200 font-semibold mb-1">🌊 Mukjizat Terbelahnya Laut Merah</p><p class="text-sm">Para penyihir Fir'aun bersujud beriman setelah ular tongkat Musa menelan tipu daya sihir mereka. Saat Fir'aun mengejar Bani Israil hingga tepi Laut Merah, Nabi Musa memukulkan tongkatnya; laut pun terbelah menjadi jalan kering. Bani Israil selamat, sementara Fir'aun dan bala tentaranya tenggelam.</p></div><div class="slide-card slide-card-highlight"><p class="text-amber-200 font-semibold mb-1">📜 Kitab Taurat & Kisah Nabi Khidir</p><p class="text-sm">Di Bukit Sinai selama 40 malam, Nabi Musa menerima <strong>Kitab Taurat</strong>. Beliau juga melakukan perjalanan menuntut ilmu hikmah kepada Nabi Khidir AS untuk memahami rahasia takdir Allah.</p></div>`,
+        narasi:"Di hadapan istana, ular dari tongkat Nabi Musa menelan seluruh ular sihir Fir'aun hingga para penyihir itu pun beriman. Ketika Fir'aun mengejar Bani Israil hingga terjepit di tepi Laut Merah, Allah memerintahkan Musa memukulkan tongkatnya. Laut terbelah menjadi jalan kering hingga Bani Israil selamat, sedangkan Fir'aun tenggelam. Setelah itu, Nabi Musa menerima Kitab Taurat di Bukit Sinai sebagai pedoman hukum bagi umatnya." },
+      { kicker:"Kisah Nabi ke-14 • 4 dari 4", title:"Hikmah & Keteladanan Nabi Musa AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Pertolongan di Saat Terjepit</div><p class="text-xs">Saat laut di depan dan pasukan Fir'aun di belakang, keyakinan <em>"Sesungguhnya Tuhanku bersamaku, Dia akan memberi petunjuk"</em> membuka jalan keajaiban.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Runtuhnya Kesombongan Penguasa</div><p class="text-xs">Fir'aun yang mengaku tuhan akhirnya tenggelam dan jasadnya diselamatkan sebagai pelajaran bagi generasi sesudahnya.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Kerendahan Hati Menuntut Ilmu</div><p class="text-xs">Meski seorang nabi besar, Nabi Musa tetap menempuh perjalanan jauh untuk belajar ilmu hikmah dari Nabi Khidir.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Dakwah dengan Tutur Santun</div><p class="text-xs">Allah memerintahkan Musa dan Harun berbicara lemah lembut bahkan kepada penguasa sezalim Fir'aun.</p></div></div>`,
+        narasi:"Hikmah dari kisah Nabi Musa: pertama, keyakinan penuh bahwa Allah selalu bersama hamba-Nya di saat paling terjepit sekalipun. Kedua, setiap tirani dan kezaliman pasti akan runtuh. Ketiga, kerendahan hati untuk terus menuntut ilmu sebagaimana perjalanan Nabi Musa bersama Nabi Khidir." }
+    ]
+  },
+  {
+    id: 15, nama: "15. Nabi Harun AS", arabic: "هَارُونُ عَلَيْهِ السَّلَام",
+    ringkas: "Saudara kandung Nabi Musa yang fasih bertutur kata dan penjaga persatuan Bani Israil.",
+    color: "from-blue-600 to-sky-700", icon: "message-circle",
+    thumb: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-15 • 1 dari 3", title:"Nabi Harun AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">🗣️</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Harun AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">هَارُونُ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Pendamping Setia Nabi Musa & Pemimpin yang Lembut Hati</p></div>`,
+        narasi:"Nabi Harun Alaihissalam adalah kakak kandung Nabi Musa yang diangkat menjadi nabi atas doa Nabi Musa sendiri, agar membantu tugas dakwah menghadapi Fir'aun dengan kefasihan lisannya." },
+      { kicker:"Kisah Nabi ke-15 • 2 dari 3", title:"Kefasihan Lisan & Ujian Patung Anak Sapi Samiri", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Sinergi dua nabi bersaudara: ketegasan Nabi Musa dan kelembutan Nabi Harun",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Nabi Harun memiliki tutur kata yang sangat tenang, jelas, dan diplomatis. Beliau mendampingi Nabi Musa dalam setiap perdebatan melawan Fir'aun dan para pembesar Mesir.</p><div class="slide-card slide-card-highlight"><p class="text-amber-200 font-semibold mb-1">🐂 Fitnah Samiri Saat Musa di Bukit Sinai</p><p class="text-sm">Ketika Nabi Musa bermunajat 40 malam di Bukit Sinai, seorang munafik bernama <strong>Samiri</strong> melebur perhiasan emas Bani Israil menjadi patung anak sapi yang bersuara. Nabi Harun dengan tegas memperingatkan kaumnya agar tidak terjerumus syirik, namun beliau menahan diri tidak memerangi mereka secara fisik demi menjaga persatuan umat hingga Nabi Musa kembali.</p></div>`,
+        narasi:"Nabi Harun dianugerahi kefasihan lisan dan ketenangan jiwa untuk mendampingi adiknya, Nabi Musa, menghadapi Fir'aun. Ketika Nabi Musa pergi bermunajat ke Bukit Sinai selama empat puluh malam, ia menitipkan Bani Israil kepada Nabi Harun. Saat itu, seorang bernama Samiri menyesatkan mereka dengan membuat patung anak sapi dari emas. Nabi Harun berulang kali memperingatkan mereka, namun menahan diri dari pertumpahan darah demi menjaga persatuan kaumnya hingga Nabi Musa tiba." },
+      { kicker:"Kisah Nabi ke-15 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Harun AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Sinergi & Kerja Sama Tim</div><p class="text-xs">Tugas besar akan terasa ringan jika dijalankan bersama mitra yang saling melengkapi kelebihan masing-masing.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Komunikasi yang Baik</div><p class="text-xs">Kefasihan berbicara dan ketenangan emosi sangat penting dalam menyampaikan kebenaran agar mudah dipahami.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Menjaga Persatuan Umat</div><p class="text-xs">Seorang pemimpin yang bijak selalu mempertimbangkan dampak perpecahan dan menghindari konflik berdarah di internal umat.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Kasih Sayang Saudara</div><p class="text-xs">Nabi Musa mendoakan kakaknya agar turut mendapat kemuliaan kenabian—tanda hati yang bersih dari rasa iri.</p></div></div>`,
+        narasi:"Pelajaran dari kisah Nabi Harun: pertama, pentingnya kerja sama dan saling melengkapi dalam perjuangan kebaikan. Kedua, kemampuan berkomunikasi dengan tenang dan fasih. Ketiga, kebijaksanaan seorang pemimpin dalam menjaga persatuan dan menghindari perpecahan umat." }
+    ]
+  },
+  {
+    id: 16, nama: "16. Nabi Dzulkifli AS", arabic: "ذُو الْكِفْلِ عَلَيْهِ السَّلَام",
+    ringkas: "Hakim dan raja Bani Israil yang teguh memegang amanah, berpuasa di siang hari, dan tidak pernah marah.",
+    color: "from-cyan-600 to-teal-700", icon: "shield",
+    thumb: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-16 • 1 dari 3", title:"Nabi Dzulkifli AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-600 to-teal-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">🛡️</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Dzulkifli AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">ذُو الْكِفْلِ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Pemimpin Adil Pemegang Amanah & Pengendali Amarah</p></div>`,
+        narasi:"Nabi Dzulkifli Alaihissalam adalah putra Nabi Ayyub yang nama aslinya Basyar. Beliau mendapat gelar Dzulkifli yang berarti Pemegang Janji atau Pemikul Amanah, karena kesanggupannya menunaikan amanah kepemimpinan dengan sempurna." },
+      { kicker:"Kisah Nabi ke-16 • 2 dari 3", title:"Sumpah Amanah & Ujian Pengendalian Diri", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Keadilan dan kesabaran memimpin rakyat mengantarkan Dzulkifli pada derajat kenabian",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Ketika raja terdahulu mencari penerus yang sanggup <strong>berpuasa di siang hari, beribadah di malam hari, dan tidak pernah marah saat mengadili rakyat</strong>, hanya Basyar yang berani menyanggupi dan menepatinya.</p><div class="slide-card slide-card-highlight"><p class="text-emerald-200 font-semibold mb-1">🧘 Tetap Tenang Saat Diganggu Iblis</p><p class="text-sm">Iblis menyamar sebagai kakek tua yang terus datang mengadu tepat di waktu istirahat siang Dzulkifli, memaksanya bolak-balik mengurus perkara tanpa sempat tidur. Namun Nabi Dzulkifli tetap melayaninya dengan senyum dan ketenangan luar biasa hingga Iblis menyerah.</p></div>`,
+        narasi:"Nabi Dzulkifli mendapatkan gelar mulia karena menyanggupi tiga syarat berat sebagai pemimpin Bani Israil: berpuasa di siang hari, shalat malam, dan tidak pernah marah saat memutuskan perkara rakyat. Iblis berusaha keras memancing amarahnya dengan menyamar sebagai kakek tua yang terus datang mengadu tepat di jam istirahat siang beliau. Namun Nabi Dzulkifli tetap melayani aduan itu dengan sabar dan lembut hingga Iblis putus asa." },
+      { kicker:"Kisah Nabi ke-16 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Dzulkifli AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Integritas Memegang Janji</div><p class="text-xs">Sekali sebuah komitmen diucapkan, seorang mukmin wajib menunaikannya secara konsisten tanpa mencari alasan.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Pengendalian Emosi</div><p class="text-xs">Orang yang paling kuat bukanlah yang menang berkelahi, melainkan yang mampu menahan amarah saat diprovokasi.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Pelayanan Publik yang Tulus</div><p class="text-xs">Pemimpin sejati mendahulukan penyelesaian urusan rakyat di atas kenyamanan istirahat pribadinya.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Disiplin Ibadah</div><p class="text-xs">Puasa dan shalat malam menjadi sumber energi spiritual untuk menjaga kejernihan hati dalam memimpin.</p></div></div>`,
+        narasi:"Pelajaran dari kisah Nabi Dzulkifli: pertama, integritas penuh dalam menepati janji dan amanah jabatan. Kedua, kekuatan sejati seorang pemimpin terletak pada kemampuannya mengendalikan amarah. Ketiga, ketulusan melayani masyarakat meskipun harus mengorbankan waktu istirahat pribadi." }
+    ]
+  },
+  {
+    id: 17, nama: "17. Nabi Daud AS", arabic: "دَاوُودُ عَلَيْهِ السَّلَام",
+    ringkas: "Penakluk Jalut, raja agung Bani Israil, penerima Kitab Zabur, dan pelunak besi.",
+    color: "from-violet-600 to-purple-700", icon: "music",
+    thumb: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-17 • 1 dari 3", title:"Nabi Daud AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-600 to-purple-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">🎵</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Daud AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">دَاوُودُ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Raja Bijaksana • Penerima Kitab Zabur & Mukjizat Melunakkan Besi</p></div>`,
+        narasi:"Nabi Daud Alaihissalam adalah seorang nabi sekaligus raja besar Bani Israil. Beliau dianugerahi suara paling merdu sepanjang sejarah, Kitab Zabur, serta mukjizat melunakkan besi dengan tangan kosong." },
+      { kicker:"Kisah Nabi ke-17 • 2 dari 3", title:"Mengalahkan Jalut & Mukjizat Kitab Zabur", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Gunung-gunung dan burung turut bertasbih bersama merdunya lantunan Zabur Nabi Daud",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Saat masih muda dalam pasukan Raja Thalut, Daud maju berduel melawan panglima raksasa zalim bernama <strong>Jalut (Goliath)</strong>. Hanya bermodalkan ketapel batu dan keyakinan kepada Allah, Daud berhasil merobohkan Jalut.</p><div class="slide-card slide-card-highlight"><p class="text-emerald-200 font-semibold mb-1">🛡️ Melunakkan Besi & Tasbih Alam Semesta</p><p class="text-sm">Allah mengangkatnya menjadi raja dan menurunkan <strong>Kitab Zabur</strong>. Setiap kali Nabi Daud melantunkan zikir Zabur, gunung-gunung dan burung-burung turut bertasbih bersamanya. Allah juga melunakkan besi di tangannya bagai lilin untuk membuat baju zirah yang ringan dan kuat.</p></div>`,
+        narasi:"Semasa muda, Daud berhasil mengalahkan panglima raksasa yang kejam bernama Jalut hanya dengan ketapel batu atas izin Allah. Kelak Allah mengangkatnya menjadi raja Bani Israil sekaligus nabi yang menerima Kitab Zabur. Ketika Nabi Daud melantunkan zikir dengan suaranya yang merdu, gunung dan burung-burung pun turut bertasbih. Allah juga memberinya mukjizat melunakkan besi dengan tangan kosong untuk membuat baju besi." },
+      { kicker:"Kisah Nabi ke-17 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Daud AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Puasa Terbaik (Puasa Daud)</div><p class="text-xs">Nabi Daud membagi waktunya dengan seimbang: sehari berpuasa dan sehari berbuka, serta tidur setengah malam dan beribadah sepertiganya.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Makan dari Keringat Sendiri</div><p class="text-xs">Meski seorang raja kaya raya, Nabi Daud memilih makan dari hasil penjualan baju besi buatannya sendiri.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Kekuatan Iman Mengalahkan Fisik</div><p class="text-xs">Kemenangan Daud atas Jalut membuktikan bahwa pertolongan Allah mengalahkan jumlah dan kekuatan fisik musuh.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Cepat Bertaubat & Adil</div><p class="text-xs">Beliau selalu memutuskan hukum dengan adil dan segera bersujud memohon ampun ketika diingatkan Allah.</p></div></div>`,
+        narasi:"Pelajaran dari kisah Nabi Daud: pertama, meneladani ritme ibadah yang seimbang melalui Puasa Daud, yakni sehari berpuasa dan sehari berbuka. Kedua, kemandirian seorang pemimpin yang tetap bekerja membuat baju besi untuk menafkahi dirinya sendiri. Ketiga, keyakinan bahwa iman yang teguh mampu menaklukkan rintangan sebesar apa pun." }
+    ]
+  },
+  {
+    id: 18, nama: "18. Nabi Sulaiman AS", arabic: "سُلَيْمَانُ عَلَيْهِ السَّلَام",
+    ringkas: "Raja agung penakluk angin, jin, serta memahami bahasa semut dan burung Hud-hud.",
+    color: "from-amber-600 to-yellow-700", icon: "crown",
+    thumb: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-18 • 1 dari 3", title:"Nabi Sulaiman AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-600 to-yellow-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">👑</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Sulaiman AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">سُلَيْمَانُ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Penguasa Kerajaan Terbesar Sepanjang Masa yang Penuh Syukur</p></div>`,
+        narasi:"Nabi Sulaiman Alaihissalam adalah putra Nabi Daud yang mewarisi kenabian dan kerajaan. Allah mengabulkan doanya dengan menganugerahkan kerajaan agung yang tidak pernah dimiliki siapa pun sesudahnya." },
+      { kicker:"Kisah Nabi ke-18 • 2 dari 3", title:"Bahasa Semut & Dakwah kepada Ratu Balqis", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Mukjizat menundukkan angin, jin, dan memahami komunikasi makhluk hidup",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Allah menundukkan <strong>angin, bangsa jin, dan mengalirkan tembaga cair</strong> bagi Nabi Sulaiman, serta mengajarinya <strong>bahasa burung dan hewan</strong>. Saat mendengar ratu semut memperingatkan koloninya agar masuk sarang, beliau tersenyum dan berdoa agar dijadikan hamba yang pandai bersyukur.</p><div class="slide-card slide-card-highlight"><p class="text-emerald-200 font-semibold mb-1">🕊️ Burung Hud-hud & Ratu Negeri Saba'</p><p class="text-sm">Burung Hud-hud mengabarkan bahwa <strong>Ratu Balqis</strong> dan rakyat Saba' menyembah matahari. Nabi Sulaiman mengirim surat dakwah dengan kalimat <em>Bismillahirrahmanirrahim</em>. Setelah melihat singgasananya dipindahkan dalam sekejap mata dan keindahan istana kaca Sulaiman, Ratu Balqis pun berserah diri beriman kepada Allah.</p></div>`,
+        narasi:"Allah menganugerahkan mukjizat luar biasa kepada Nabi Sulaiman: mampu mengendalikan angin, menundukkan bangsa jin untuk membangun istana dan Baitul Maqdis, serta memahami bahasa burung dan semut. Ketika mendengar seekor semut memperingatkan koloninya agar tidak terinjak pasukan beliau, Sulaiman tersenyum dan bersyukur kepada Allah. Melalui informasi burung Hud-hud, beliau mengirim surat dakwah kepada Ratu Balqis di negeri Saba' hingga sang ratu dan seluruh rakyatnya beriman menyembah Allah." },
+      { kicker:"Kisah Nabi ke-18 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Sulaiman AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Kekuasaan sebagai Ujian Syukur</div><p class="text-xs">Nabi Sulaiman memandang seluruh mukjizat dan kekayaannya sebagai karunia Allah untuk menguji apakah ia bersyukur atau kufur.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Kepedulian pada Makhluk Kecil</div><p class="text-xs">Seorang penguasa besar tetap memperhatikan keselamatan sekawanan semut kecil agar tidak terinjak pasukannya.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Tabayyun (Verifikasi Berita)</div><p class="text-xs">Sebelum mempercayai laporan burung Hud-hud, Nabi Sulaiman menguji kebenaran berita itu terlebih dahulu.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Dakwah yang Bermartabat</div><p class="text-xs">Mengajak penguasa lain kepada tauhid dengan surat yang santun, tegas, dan penuh wibawa.</p></div></div>`,
+        narasi:"Pelajaran dari kisah Nabi Sulaiman: pertama, kekayaan dan kekuasaan tertinggi sekalipun harus disikapi dengan kerendahan hati dan rasa syukur. Kedua, pemimpin wajib menyayangi makhluk kecil dan lemah. Ketiga, selalu melakukan tabayyun atau verifikasi informasi sebelum mengambil keputusan." }
+    ]
+  },
+  {
+    id: 19, nama: "19. Nabi Ilyas AS", arabic: "إِلْيَاسُ عَلَيْهِ السَّلَام",
+    ringkas: "Diutus di wilayah Ba'labak (Lebanon) menentang penyembahan berhala raksasa Ba'l.",
+    color: "from-red-600 to-rose-700", icon: "flame",
+    thumb: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-19 • 1 dari 3", title:"Nabi Ilyas AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">🔥</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Ilyas AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">إِلْيَاسُ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Penyeru Tauhid di Kota Ba'labak Menentang Berhala Ba'l</p></div>`,
+        narasi:"Nabi Ilyas Alaihissalam adalah keturunan Nabi Harun yang diutus kepada Bani Israil di kota Ba'labak, wilayah Lebanon, setelah mereka kembali menyembah berhala." },
+      { kicker:"Kisah Nabi ke-19 • 2 dari 3", title:"Berhala Ba'l & Ujian Kekeringan Tiga Tahun", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Nabi Ilyas menantang kaumnya membuktikan ketidakberdayaan berhala Ba'l saat kemarau",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Raja Ahab dan kaumnya menyembah patung emas raksasa bernama <strong>Ba'l</strong>. Nabi Ilyas menegur keras: <em>"Mengapa kamu tidak bertakwa? Patutkah kamu menyembah Ba'l dan meninggalkan Sebaik-baik Pencipta?"</em></p><div class="slide-card slide-card-highlight"><p class="text-amber-200 font-semibold mb-1">🏜️ Kemarau Panjang & Pertemuan dengan Ilyasa</p><p class="text-sm">Kaumnya hendak membunuh Ilyas sehingga beliau bersembunyi di gua. Atas doa beliau, Allah menahan hujan selama <strong>tiga tahun</strong> hingga tanah tandus dan ternak mati. Saat itulah beliau bertemu pemuda saleh bernama <strong>Ilyasa</strong> yang menjadi murid setianya. Ketika kaumnya berjanji bertaubat, hujan kembali turun—namun sayangnya mereka kembali ingkar setelah makmur.</p></div>`,
+        narasi:"Penduduk Ba'labak menyembah berhala emas besar bernama Ba'l. Nabi Ilyas menasihati mereka agar meninggalkan patung mati itu dan kembali menyembah Allah, Sebaik-baik Pencipta. Namun raja dan rakyatnya hendak membunuh beliau sehingga Ilyas mengungsi ke pegunungan dan bertemu pemuda saleh bernama Ilyasa. Allah menahan hujan selama tiga tahun hingga negeri itu dilanda kelaparan. Setelah mereka memohon doa kepada Ilyas dan hujan turun kembali, sebagian besar dari mereka ternyata kembali mengingkari janji." },
+      { kicker:"Kisah Nabi ke-19 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Ilyas AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Jangan Lupa Diri Saat Lapang</div><p class="text-xs">Penyakit manusia adalah berdoa khusyuk saat tertimpa krisis, namun kembali melupakan Allah saat kesulitan berlalu.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Keteguhan Memegang Akidah</div><p class="text-xs">Meski dikucilkan oleh penguasa dan mayoritas penduduk kota, Nabi Ilyas tidak pernah berkompromi dalam urusan tauhid.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Kaderisasi Penerus Dakwah</div><p class="text-xs">Nabi Ilyas mendidik Nabi Ilyasa dengan penuh kesabaran agar perjuangan dakwah tidak terputus.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Salam Sejahtera dari Allah</div><p class="text-xs">Al-Qur'an mengabadikan pujian khusus bagi beliau: <em>"Kesejahteraan dilimpahkan atas Ilyas!"</em></p></div></div>`,
+        narasi:"Pelajaran dari kisah Nabi Ilyas: pertama, jangan menjadi manusia yang hanya ingat Allah saat kesusahan namun lupa saat diberi kelapangan. Kedua, teguh memegang prinsip tauhid meski menghadapi tekanan penguasa. Ketiga, pentingnya kaderisasi generasi penerus kebaikan." }
+    ]
+  },
+  {
+    id: 20, nama: "20. Nabi Ilyasa AS", arabic: "الْيَسَعُ عَلَيْهِ السَّلَام",
+    ringkas: "Murid setia dan penerus Nabi Ilyas yang berhasil membawa Bani Israil kembali ke jalan tauhid.",
+    color: "from-emerald-600 to-teal-700", icon: "leaf",
+    thumb: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-20 • 1 dari 3", title:"Nabi Ilyasa AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">🍃</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Ilyasa AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">الْيَسَعُ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Penerus Estafet Dakwah & Pembawa Kedamaian Bani Israil</p></div>`,
+        narasi:"Nabi Ilyasa Alaihissalam adalah putra Akhtub yang sejak muda menjadi sahabat sekaligus murid paling setia bagi Nabi Ilyas dalam menyebarkan agama Allah." },
+      { kicker:"Kisah Nabi ke-20 • 2 dari 3", title:"Keberhasilan Dakwah & Masa Kemakmuran", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Ketaatan masyarakat di masa Nabi Ilyasa menghadirkan kedamaian dan keberkahan negeri",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Setelah Nabi Ilyas wafat, Allah mengangkat Ilyasa menjadi nabi untuk melanjutkan bimbingan kepada Bani Israil di wilayah lembah Sungai Yordan.</p><div class="slide-card slide-card-highlight"><p class="text-emerald-200 font-semibold mb-1">🌿 Negeri yang Damai & Taat Syariat</p><p class="text-sm">Dengan kesabaran dan pendekatan yang menyentuh hati, Nabi Ilyasa berhasil membuat Bani Israil kembali beriman, meninggalkan berhala Ba'l, dan menjalankan syariat Taurat. Selama Nabi Ilyasa hidup di tengah mereka, negeri itu hidup dalam kedamaian, keadilan, dan kemakmuran.</p></div>`,
+        narasi:"Sepeninggal Nabi Ilyas, Allah mengangkat Nabi Ilyasa melanjutkan tugas kenabian di tengah Bani Israil. Berkat kesabaran, ketulusan, dan metode dakwahnya yang menyentuh hati, kaumnya akhirnya sadar, meninggalkan penyembahan berhala Ba'l, dan kembali taat pada ajaran Taurat. Selama kepemimpinan Nabi Ilyasa, masyarakat hidup rukun, aman, dan diberkahi rezeki yang melimpah." },
+      { kicker:"Kisah Nabi ke-20 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Ilyasa AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Kesetiaan Menuntut Ilmu</div><p class="text-xs">Kesetiaan Ilyasa mendampingi gurunya Nabi Ilyas di masa sulit berbuah kemuliaan derajat kenabian dari Allah.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Ketaatan Membawa Berkah Negeri</div><p class="text-xs">Ketika masyarakat bersatu dalam iman dan kejujuran, Allah menurunkan keamanan dan kemakmuran.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Melanjutkan Kebaikan</div><p class="text-xs">Perjuangan menegakkan kebenaran adalah estafet lintas generasi yang harus terus dijaga agar tidak padam.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Termasuk Orang Pilihan Terbaik</div><p class="text-xs">Al-Qur'an menyebut Nabi Ilyasa termasuk golongan <em>Al-Akhyar</em> (orang-orang pilihan yang paling baik).</p></div></div>`,
+        narasi:"Pelajaran dari kisah Nabi Ilyasa: pertama, adab dan kesetiaan seorang murid kepada gurunya dalam perjuangan kebaikan. Kedua, ketaatan masyarakat terhadap ajaran agama akan mendatangkan kedamaian dan kemakmuran bersama. Ketiga, pentingnya menjaga kesinambungan dakwah dari satu generasi ke generasi berikutnya." }
+    ]
+  },
+  {
+    id: 21, nama: "21. Nabi Yunus AS", arabic: "يُونُسُ عَلَيْهِ السَّلَام",
+    ringkas: "Dzun Nun (Pemilik Ikan Paus) yang bertaubat di tiga lapis kegelapan hingga 100.000 kaumnya beriman.",
+    color: "from-blue-600 to-cyan-700", icon: "fish",
+    thumb: "https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-21 • 1 dari 4", title:"Nabi Yunus AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">🐋</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Yunus AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">يُونُسُ عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Dzun Nun • Mukjizat Tasbih di Dalam Perut Ikan Paus</p></div>`,
+        narasi:"Nabi Yunus Alaihissalam diutus kepada penduduk kota Ninawa di wilayah Irak yang berjumlah lebih dari seratus ribu jiwa. Beliau dikenal dengan julukan Dzun Nun karena peristiwa luar biasa ditelan ikan paus." },
+      { kicker:"Kisah Nabi ke-21 • 2 dari 4", title:"Meninggalkan Ninawa & Tiga Lapis Kegelapan", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=800&q=80",
+        illustrationCaption: "Di dasar lautan yang gelap, tasbih Nabi Yunus menembus langit dan mendatangkan pertolongan",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Karena penduduk Ninawa terus menolak dakwahnya, Nabi Yunus merasa kecewa dan meninggalkan kota tersebut <strong>sebelum mendapat izin dari Allah</strong>, lalu menaiki sebuah kapal laut.</p><div class="slide-card slide-card-highlight"><p class="text-cyan-200 font-semibold mb-1">🐋 Dalam Perut Ikan & Doa Penyelamat (QS. Al-Anbiya: 87)</p><p class="text-sm">Di tengah laut, badai besar menerjang kapal. Undian pengurangan penumpang jatuh tiga kali kepada Yunus, sehingga beliau terjun ke laut dan langsung ditelan ikan besar tanpa terluka. Di dalam tiga kegelapan (malam, dasar laut, dan perut ikan), beliau bertasbih: <em>"La ilaha illa anta, subhanaka, inni kuntu minazh-zhalimin."</em></p></div>`,
+        narasi:"Setelah lama berdakwah namun penduduk Ninawa tetap ingkar, Nabi Yunus pergi meninggalkan kota itu dengan rasa marah sebelum turun perintah izin dari Allah. Beliau menaiki kapal yang kemudian dihadang badai ganas. Nama Yunus keluar tiga kali dalam undian untuk meringankan beban kapal, sehingga ia menceburkan diri ke laut dan ditelan ikan paus raksasa. Di dalam tiga lapis kegelapan—kegelapan malam, dasar laut, dan perut ikan—beliau terus bertasbih memohon ampun: Tidak ada Tuhan selain Engkau, Maha Suci Engkau, sungguh aku termasuk orang yang zalim." },
+      { kicker:"Kisah Nabi ke-21 • 3 dari 4", title:"Taubat Massal 100.000 Penduduk Ninawa", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&q=80",
+        illustrationCaption: "Penduduk Ninawa menjadi satu-satunya kaum dalam sejarah yang seluruhnya selamat karena bertaubat sebelum azab tiba",
+        illustrationPosition: "left",
+        content:`<div class="slide-card mb-3"><p class="text-emerald-200 font-semibold mb-1">🌱 Dikeluarkan ke Pantai & Disembuhkan</p><p class="text-sm">Atas tasbihnya, Allah memerintahkan ikan itu memuntahkan Yunus di tepi pantai dalam keadaan lemah, lalu menumbuhkan pohon labu (<em>Yaqthin</em>) sebagai peneduh dan makanan bergizi untuk memulihkan kesehatannya.</p></div><div class="slide-card slide-card-highlight"><p class="text-amber-200 font-semibold mb-1">🏙️ Kembalinya Nabi Yunus ke Ninawa</p><p class="text-sm">Sementara itu, penduduk Ninawa yang melihat langit menggelap pertanda azab segera keluar kota, menangis, dan bertaubat massal. Allah mencabut azab mereka, dan Nabi Yunus kembali membimbing lebih dari <strong>100.000 penduduk</strong> dalam keimanan.</p></div>`,
+        narasi:"Berkat zikir dan taubatnya, Allah memerintahkan ikan paus memuntahkan Nabi Yunus ke pantai dengan selamat dan menumbuhkan pohon labu untuk memulihkan tubuhnya yang lemah. Sementara itu di Ninawa, seluruh penduduk yang berjumlah lebih dari seratus ribu orang segera bertaubat dengan tulus sebelum azab turun, sehingga Allah mengampuni mereka dan Nabi Yunus kembali memimpin mereka dalam kedamaian." },
+      { kicker:"Kisah Nabi ke-21 • 4 dari 4", title:"Hikmah & Keteladanan Nabi Yunus AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Kunci Pembuka Kesulitan</div><p class="text-xs">Doa Nabi Yunus adalah munajat paling mustajab saat terhimpit masalah: mengakui keesaan Allah, menyucikan-Nya, dan mengakui kekhilafan diri.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Tidak Tergesa-gesa dalam Berjuang</div><p class="text-xs">Seorang dai tidak boleh berhenti atau meninggalkan medan perjuangan sebelum Allah memberi keputusan.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Taubat Sebelum Terlambat</div><p class="text-xs">Penduduk Ninawa selamat karena bertaubat sebelum azab menimpa, berbeda dengan Fir'aun yang bertaubat saat nyawa di tenggorokan.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Tabungan Ibadah Saat Lapang</div><p class="text-xs">Al-Qur'an menyebut kalau bukan karena Yunus rajin bertasbih sebelum musibah, niscaya ia tinggal di perut ikan hingga hari kiamat.</p></div></div>`,
+        narasi:"Hikmah dari kisah Nabi Yunus: pertama, amalan tasbih dan zikir di waktu lapang akan menjadi penolong saat manusia berada dalam kesulitan tergelap. Kedua, kesabaran dan larangan tergesa-gesa meninggalkan tugas dakwah. Ketiga, rahmat Allah sangat luas bagi siapa saja yang bertaubat sebelum azab tiba." }
+    ]
+  },
+  {
+    id: 22, nama: "22. Nabi Zakaria AS", arabic: "زَكَرِيَّا عَلَيْهِ السَّلَام",
+    ringkas: "Penjaga Baitul Maqdis dan pengasuh Siti Maryam yang dikaruniai putra di usia sangat senja.",
+    color: "from-teal-600 to-cyan-700", icon: "baby",
+    thumb: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-22 • 1 dari 3", title:"Nabi Zakaria AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-teal-600 to-cyan-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">👶</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Zakaria AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">زَكَرِيَّا عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Pengasuh Siti Maryam & Teladan Doa yang Tidak Pernah Padam</p></div>`,
+        narasi:"Nabi Zakaria Alaihissalam adalah pemuka ulama Bani Israil yang bertugas menjaga rumah ibadah Baitul Maqdis sekaligus menjadi wali yang mengasuh Siti Maryam, ibunda Nabi Isa." },
+      { kicker:"Kisah Nabi ke-22 • 2 dari 3", title:"Karomah Mihrab Maryam & Munajat di Usia Senja", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=800&q=80",
+        illustrationCaption: "Mihrab Baitul Maqdis menjadi saksi terijabahnya doa Nabi Zakaria di usia lanjut",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Setiap kali Nabi Zakaria masuk ke mihrab Baitul Maqdis untuk menemui keponakannya, <strong>Siti Maryam</strong>, beliau selalu mendapati buah-buahan musim panas di musim dingin dan sebaliknya. Maryam berkata bahwa rezeki itu datang langsung dari Allah tanpa batas.</p><div class="slide-card slide-card-highlight"><p class="text-emerald-200 font-semibold mb-1">🤲 Doa Lembut di Relung Mihrab (QS. Maryam: 4-7)</p><p class="text-sm">Tergerak oleh keajaiban itu, Zakaria yang tulang-tulangnya telah lemah dan rambutnya memutih berdoa memohon pewaris dakwah yang saleh. Malaikat Jibril membawa kabar gembira kelahiran seorang putra bernama <strong>Yahya</strong>—nama yang belum pernah dipakai sebelumnya—dengan tanda beliau tidak berbicara kepada manusia selama tiga hari kecuali dengan isyarat sambil terus bertasbih.</p></div>`,
+        narasi:"Nabi Zakaria mengasuh Siti Maryam di mihrab Baitul Maqdis. Setiap kali menjenguk Maryam, beliau selalu melihat hidangan buah-buahan luar musim yang merupakan karunia langsung dari Allah. Menyaksikan kuasa Allah yang tidak terbatas itu, Nabi Zakaria berdoa dengan suara lembut memohon keturunan yang saleh meski usianya sudah sangat tua dan istrinya mandul. Allah mengabulkan doanya dengan menganugerahkan putra bernama Nabi Yahya." },
+      { kicker:"Kisah Nabi ke-22 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Zakaria AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Tidak Ada Kata Terlambat Berdoa</div><p class="text-xs">Usia tua dan kondisi medis yang mustahil tidak pernah menjadi penghalang bagi Allah untuk mengabulkan doa tulus.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Niat Mulia Memohon Keturunan</div><p class="text-xs">Nabi Zakaria memohon anak bukan sekadar untuk kebanggaan duniawi, melainkan agar ada generasi penerus agama Allah.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Memuliakan Anak Yatim</div><p class="text-xs">Beliau mendidik dan merawat Siti Maryam sejak kecil dengan penuh kasih sayang hingga tumbuh menjadi wanita paling mulia.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Berdoa dengan Suara Lembut</div><p class="text-xs">Al-Qur'an memuji munajat Nabi Zakaria yang dipanjatkan dengan suara lembut penuh kekhusyukan.</p></div></div>`,
+        narasi:"Pelajaran dari kisah Nabi Zakaria: pertama, tidak boleh berputus asa dalam berdoa meski secara medis dan usia tampak mustahil. Kedua, memohon keturunan dengan niat luhur agar lahir generasi yang menjaga agama Allah. Ketiga, merawat dan mendidik anak yatim dengan penuh kasih sayang seperti beliau mendidik Siti Maryam." }
+    ]
+  },
+  {
+    id: 23, nama: "23. Nabi Yahya AS", arabic: "يَحْيَى عَلَيْهِ السَّلَام",
+    ringkas: "Nabi muda yang diberi hikmah sejak kanak-kanak, sangat berbakti, dan syahid membela hukum Allah.",
+    color: "from-indigo-600 to-blue-700", icon: "sparkles",
+    thumb: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-23 • 1 dari 3", title:"Nabi Yahya AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">✨</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Yahya AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">يَحْيَى عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Pemuda Suci Pemilik Hikmah & Syahid Pembela Syariat</p></div>`,
+        narasi:"Nabi Yahya Alaihissalam adalah putra Nabi Zakaria yang kelahirannya merupakan mukjizat. Beliau adalah sosok yang sangat lembut hatinya, suci dari dosa, berbakti kepada orang tua, dan membenarkan kenabian Nabi Isa." },
+      { kicker:"Kisah Nabi ke-23 • 2 dari 3", title:"Hikmah Sejak Kecil & Keteguhan Membela Kebenaran", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Nabi Yahya menjadi teladan pemuda yang mencintai ilmu dan berbakti kepada orang tua",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Sejak kanak-kanak, ketika teman-temannya mengajak bermain hal yang sia-sia, Yahya kecil menjawab: <em>"Sesungguhnya kita tidak diciptakan hanya untuk bermain-main."</em> Allah pun memberinya <strong>hikmah pemahaman kitab Taurat sejak belia</strong>.</p><div class="slide-card slide-card-highlight"><p class="text-amber-200 font-semibold mb-1">⚖️ Tegas Menolak Pernikahan Haram Raja Herodes</p><p class="text-sm">Nabi Yahya dikenal hidup zuhud, menyayangi fakir miskin, dan sangat berbakti kepada ayah ibunya. Ketika penguasa zalim Raja Herodes hendak menikahi keponakannya sendiri yang haram menurut hukum Taurat, Nabi Yahya dengan tegas memfatwakan keharamannya. Beliau pun wafat sebagai <strong>syahid</strong> demi mempertahankan hukum Allah.</p></div>`,
+        narasi:"Sejak usia kanak-kanak, Nabi Yahya sudah dianugerahi kecerdasan, pemahaman mendalam terhadap Kitab Taurat, serta hati yang penuh kasih sayang. Beliau sangat berbakti kepada kedua orang tuanya yang telah lanjut usia dan tidak pernah bersikap sombong. Ketika penguasa wilayah itu, Raja Herodes, hendak menikahi keponakannya sendiri yang jelas dilarang dalam syariat Taurat, Nabi Yahya tetap teguh menyuarakan kebenaran meski harus mengorbankan nyawanya sebagai syahid." },
+      { kicker:"Kisah Nabi ke-23 • 3 dari 3", title:"Hikmah & Keteladanan Nabi Yahya AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Kesalehan Sejak Usia Muda</div><p class="text-xs">Masa muda adalah waktu terbaik untuk mengisi diri dengan ilmu agama dan menjauhi perbuatan sia-sia.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Berbakti Tanpa Kesombongan</div><p class="text-xs">Al-Qur'an memuji Nabi Yahya sebagai anak yang sangat berbakti kepada orang tua dan sama sekali tidak sombong maupun durhaka.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Keberanian Menyatakan Hukum</div><p class="text-xs">Seorang ulama dan dai tidak boleh menjual fatwa atau membenarkan kemaksiatan demi menyenangkan penguasa.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Kelembutan Hati (Hanan)</div><p class="text-xs">Ketegasan dalam prinsip harus tetap dibarengi kelembutan hati dan kasih sayang terhadap sesama makhluk.</p></div></div>`,
+        narasi:"Pelajaran dari kisah Nabi Yahya: pertama, membiasakan kesalehan dan kesungguhan menuntut ilmu sejak usia muda. Kedua, berbakti dengan penuh kelembutan kepada kedua orang tua tanpa kesombongan. Ketiga, berani menyuarakan kebenaran syariat di hadapan penguasa yang menyimpang." }
+    ]
+  },
+  {
+    id: 24, nama: "24. Nabi Isa AS", arabic: "عِيسَى عَلَيْهِ السَّلَام",
+    ringkas: "Al-Masih putra Maryam, Rasul Ulul Azmi penerima Kitab Injil yang berbicara sejak bayi.",
+    color: "from-sky-600 to-blue-700", icon: "star",
+    thumb: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-24 • 1 dari 4", title:"Nabi Isa AS", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-sky-600 to-blue-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">🌟</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Isa AS</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.6rem;">عِيسَى عَلَيْهِ السَّلَام</p><p class="text-sm text-blue-200 mb-6">Al-Masih Putra Maryam • Rasul Ulul Azmi Penerima Kitab Injil</p></div>`,
+        narasi:"Nabi Isa Alaihissalam adalah salah satu Rasul Ulul Azmi yang dilahirkan secara mukjizat tanpa ayah dari rahim wanita suci pilihan Allah, Siti Maryam binti Imran." },
+      { kicker:"Kisah Nabi ke-24 • 2 dari 4", title:"Kelahiran Suci & Mukjizat Berbicara di Buayan", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+        illustrationCaption: "Mukjizat bayi Isa berbicara membela kesucian ibundanya Siti Maryam",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Malaikat Jibril meniupkan ruh suci ke dalam rahim Siti Maryam atas kalimat perintah Allah (<em>Kun Fayakun</em>). Saat melahirkan di bawah pohon kurma, Allah mengalirkan anak sungai kecil dan menggugurkan buah kurma segar untuk Maryam.</p><div class="slide-card slide-card-highlight"><p class="text-emerald-200 font-semibold mb-1">👶 Kesaksian Bayi Isa (QS. Maryam: 30)</p><p class="text-sm">Ketika kaumnya menuduh Maryam berbuat tidak senonoh, bayi Isa yang masih dalam buaian berbicara fasih membela ibunya: <em>"Sesungguhnya aku ini hamba Allah, Dia memberiku Al-Kitab (Injil) dan Dia menjadikan aku seorang nabi."</em></p></div>`,
+        narasi:"Kelahiran Nabi Isa tanpa ayah merupakan tanda kekuasaan Allah sebagaimana penciptaan Nabi Adam tanpa ayah dan ibu. Ketika kaum Bani Israil menuduh Siti Maryam yang suci, Allah membuat bayi Isa berbicara fasih dari dalam buaian: Sesungguhnya aku ini hamba Allah, Dia memberiku Kitab Injil dan menjadikanku seorang nabi. Kesaksian ajaib itu membungkam seluruh fitnah terhadap ibundanya." },
+      { kicker:"Kisah Nabi ke-24 • 3 dari 4", title:"Mukjizat Kenabian & Diangkat ke Langit", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&q=80",
+        illustrationCaption: "Nabi Isa membawa ajaran kasih sayang dan kabar gembira kedatangan Nabi Ahmad (Muhammad SAW)",
+        illustrationPosition: "left",
+        content:`<div class="slide-card mb-3"><p class="text-sky-200 font-semibold mb-1">✨ Mukjizat Pengobatan & Hidangan Langit</p><p class="text-sm">Dengan izin Allah, Nabi Isa membentuk burung dari tanah lalu meniupnya hingga hidup, menyembuhkan orang buta sejak lahir dan penyakit kusta, menghidupkan orang mati, serta menurunkan hidangan dari langit (<em>Al-Ma'idah</em>) bagi para sahabat setianya (<em>Al-Hawariyyun</em>).</p></div><div class="slide-card slide-card-highlight"><p class="text-amber-200 font-semibold mb-1">☁️ Diselamatkan dari Tipu Daya Penyaliban</p><p class="text-sm">Nabi Isa juga menyampaikan kabar gembira akan datangnya rasul terakhir bernama <strong>Ahmad (Muhammad SAW)</strong>. Ketika kaumnya bersekongkol hendak menyalibnya, Allah menyelamatkan Nabi Isa dengan mengangkatnya ke sisi-Nya dan menyerupakan wajah pengkhianat kepadanya.</p></div>`,
+        narasi:"Dalam dakwahnya, Allah membekali Nabi Isa berbagai mukjizat nyata: menyembuhkan orang buta sejak lahir, menyembuhkan penyakit kulit, menghidupkan orang mati dengan izin Allah, dan menurunkan hidangan dari langit bagi para sahabat setianya, kaum Hawariyyun. Nabi Isa juga menyampaikan kabar gembira tentang kedatangan nabi penutup bernama Ahmad, yaitu Nabi Muhammad. Ketika musuh-musuhnya mengepung untuk menyalibnya, Allah menyelamatkan Nabi Isa dengan mengangkatnya ke langit." },
+      { kicker:"Kisah Nabi ke-24 • 4 dari 4", title:"Hikmah & Keteladanan Nabi Isa AS", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Memurnikan Tauhid</div><p class="text-xs">Kalimat pertama Nabi Isa saat bayi adalah menegaskan bahwa dirinya adalah hamba dan rasul Allah, bukan tuhan.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Kesederhanaan & Zuhud</div><p class="text-xs">Nabi Isa hidup sangat sederhana, berkeliling menyebarkan kasih sayang, dan tidak terikat kemewahan dunia.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Bakti kepada Ibu</div><p class="text-xs">Allah menjadikan Nabi Isa sosok yang sangat berbakti kepada ibundanya, Siti Maryam, dan menjauhkannya dari sikap angkuh.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Kesinambungan Risalah</div><p class="text-xs">Nabi Isa membenarkan Kitab Taurat sebelumnya sekaligus mengabarkan kedatangan Nabi Muhammad SAW.</p></div></div>`,
+        narasi:"Hikmah dari kisah Nabi Isa: pertama, penegasan bahwa seluruh mukjizat terjadi semata-mata atas izin Allah dan Nabi Isa adalah hamba serta utusan-Nya. Kedua, meneladani kesederhanaan hidup, kasih sayang, dan bakti kepada ibu. Ketiga, memahami bahwa risalah seluruh nabi saling membenarkan satu sama lain." }
+    ]
+  },
+  {
+    id: 25, nama: "25. Nabi Muhammad SAW", arabic: "مُحَمَّدٌ صَلَّى اللهُ عَلَيْهِ وَسَلَّم",
+    ringkas: "Khatamul Anbiya (Penutup Para Nabi), Rahmatan lil 'Alamin, dan pembawa mukjizat abadi Al-Qur'an.",
+    color: "from-emerald-600 to-green-700", icon: "star",
+    thumb: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=600&q=80",
+    slides: [
+      { kicker:"Kisah Nabi ke-25 • 1 dari 4", title:"Nabi Muhammad SAW", layout:"cover",
+        bgImage: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=1600&q=80", bgOverlay: 0.72,
+        content:`<div class="text-center py-4"><div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-600 to-green-700 flex items-center justify-center mb-5 shadow-2xl"><span style="font-size:2rem;">🌟</span></div><p class="text-2xl sm:text-3xl font-bold text-white mb-2">Nabi Muhammad SAW</p><p class="text-sm text-blue-200 mb-2 arabic-text" style="font-size:1.4rem;">مُحَمَّدٌ صَلَّى اللهُ عَلَيْهِ وَسَلَّم</p><p class="text-sm text-blue-200 mb-6">Khatamul Anbiya • Rahmat bagi Seluruh Alam Semesta</p></div>`,
+        narasi:"Nabi Muhammad Shallallahu Alaihi Wasallam adalah nabi dan rasul terakhir yang diutus Allah untuk seluruh umat manusia dan jin hingga akhir zaman sebagai pembawa rahmat bagi semesta alam." },
+      { kicker:"Kisah Nabi ke-25 • 2 dari 4", title:"Al-Amin, Wahyu Gua Hira, & Isra' Mi'raj", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&q=80",
+        illustrationCaption: "Jabal Nur (Gua Hira) menjadi saksi turunnya wahyu pertama Al-Qur'an: Iqra'",
+        illustrationPosition: "right",
+        content:`<p class="mb-3">Lahir yatim di Makkah pada Tahun Gajah, Muhammad tumbuh dengan akhlak agung hingga masyarakat Quraisy memberinya gelar <strong>Al-Amin (Yang Terpercaya)</strong>.</p><div class="slide-card mb-3"><p class="text-emerald-200 font-semibold mb-1">📖 Wahyu Pertama di Gua Hira (Usia 40 Tahun)</p><p class="text-sm">Malaikat Jibril menyampaikan surah Al-'Alaq ayat 1-5 (<em>"Iqra' bismi rabbikal-ladzi khalaq"</em>). Didukung penuh oleh sang istri tercinta, <strong>Siti Khadijah RA</strong>, beliau mulai menyerukan tauhid dan keadilan sosial.</p></div><div class="slide-card slide-card-highlight"><p class="text-amber-200 font-semibold mb-1">🌌 Peristiwa Agung Isra' Mi'raj</p><p class="text-sm">Di tengah duka wafatnya Khadijah dan Abu Thalib (<em>'Amul Huzni</em>), Allah memperjalankan beliau dari Masjidil Haram ke Masjidil Aqsha lalu naik ke Sidratul Muntaha untuk menerima perintah <strong>Shalat 5 Waktu</strong> secara langsung.</p></div>`,
+        narasi:"Nabi Muhammad lahir sebagai anak yatim di Makkah dan dikenal masyarakat karena kejujurannya hingga dijuluki Al-Amin. Pada usia empat puluh tahun, Malaikat Jibril menurunkan wahyu pertama Iqra' di Gua Hira. Dengan dukungan istri tercintanya Siti Khadijah, beliau berdakwah dengan sabar menghadapi boikot dan penindasan kaum Quraisy. Di masa duka mendalam, Allah memuliakan beliau dengan peristiwa Isra' Mi'raj dari Masjidil Haram ke Masjidil Aqsha hingga Sidratul Muntaha untuk menerima perintah shalat lima waktu." },
+      { kicker:"Kisah Nabi ke-25 • 3 dari 4", title:"Hijrah ke Madinah, Fathu Makkah, & Al-Qur'an", layout:"left",
+        illustration: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=800&q=80",
+        illustrationCaption: "Masjid Nabawi di Madinah menjadi pusat peradaban, persaudaraan, dan kasih sayang",
+        illustrationPosition: "left",
+        content:`<div class="slide-card mb-3"><p class="text-emerald-200 font-semibold mb-1">🕌 Membangun Peradaban Madinah & Piagam Madinah</p><p class="text-sm">Setelah berhijrah bersama Abu Bakar Ash-Shiddiq, Rasulullah mempersaudarakan kaum Muhajirin dan Anshar serta menyusun <strong>Piagam Madinah</strong> yang menjamin kerukunan dan keadilan seluruh warga lintas suku dan agama.</p></div><div class="slide-card slide-card-highlight"><p class="text-amber-200 font-semibold mb-1">🕊️ Pembebasan Makkah Tanpa Dendam (Fathu Makkah)</p><p class="text-sm">Saat kembali menaklukkan Makkah dengan 10.000 pasukan, Rasulullah memberikan amnesti umum kepada penduduk Quraisy yang dahulu menyakitinya: <em>"Pergilah kalian, kalian semua bebas!"</em> Beliau mewariskan mukjizat terbesar yang terjaga kemurniannya sepanjang masa, yaitu <strong>Al-Qur'anul Karim</strong>.</p></div>`,
+        narasi:"Setelah hijrah ke Madinah bersama sahabat setianya Abu Bakar Ash-Shiddiq, Rasulullah membangun masyarakat beradab dengan mempersaudarakan kaum Muhajirin dan Anshar serta merumuskan Piagam Madinah yang menjunjung keadilan. Ketika akhirnya kembali membebaskan kota Makkah dengan sepuluh ribu pasukan, beliau memilih jalan damai dan memaafkan seluruh penduduk Quraisy yang dahulu memusuhinya. Beliau mewariskan dua pedoman abadi bagi keselamatan umat: Kitabullah Al-Qur'an dan Sunnahnya." },
+      { kicker:"Kisah Nabi ke-25 • 4 dari 4", title:"Hikmah & Keteladanan Nabi Muhammad SAW", layout:"left",
+        content:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">01 • Akhlak adalah Al-Qur'an</div><p class="text-xs">Kejujuran (Shiddiq), dapat dipercaya (Amanah), menyampaikan kebenaran (Tabligh), dan cerdas (Fathanah) menjadi teladan sepanjang masa.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">02 • Rahmat bagi Semesta Alam</div><p class="text-xs">Kasih sayang Rasulullah mencakup seluruh manusia, anak yatim, fakir miskin, bahkan hewan dan kelestarian lingkungan.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">03 • Membalas Keburukan dengan Maaf</div><p class="text-xs">Peristiwa Thaif dan Fathu Makkah membuktikan bahwa kemenangan sejati diraih dengan kelapangan hati memaafkan.</p></div><div class="slide-card"><div class="text-emerald-300 font-bold text-sm mb-1">04 • Pedoman Hidup Sepanjang Zaman</div><p class="text-xs">Al-Qur'an dan Sunnah menjadi kompas hidup yang relevan menjawab tantangan setiap zaman hingga hari kiamat.</p></div></div>`,
+        narasi:"Dari kehidupan Nabi Muhammad Shallallahu Alaihi Wasallam kita memetik teladan paripurna: menghiasi diri dengan akhlak Al-Qur'an, menyebarkan kasih sayang sebagai rahmat bagi seluruh alam, membalas keburukan dengan maaf yang tulus, serta berpegang teguh pada Al-Qur'an dan Sunnah sebagai pedoman hidup menuju kebahagiaan dunia dan akhirat." }
+    ]
+  }
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let selectedNabiId = null;
+let currentKisahSlide = 0;
+let voices = [];
+let searchQuery = "";
+
+let isAutoplay = false;
+let autoplayTimer = null;
+const AUTOPLAY_FALLBACK_MS = 4500;
+const AUTOPLAY_GAP_MS = 900;
+
+function closeSplash() {
+  const splash = document.getElementById('splash-screen');
+  if (!splash) return;
+  splash.classList.add('splash-hide');
+  setTimeout(() => splash.remove(), 900);
+}
+function toggleTheme() { document.documentElement.classList.toggle('dark'); }
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  document.getElementById(tabId).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.remove('bg-gov-600', 'text-white', 'shadow-sm');
+    btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-200/70', 'dark:hover:bg-slate-800');
+  });
+  const activeBtn = document.getElementById('btn-' + tabId);
+  activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-200/70', 'dark:hover:bg-slate-800');
+  activeBtn.classList.add('bg-gov-600', 'text-white', 'shadow-sm');
+
+  if (tabId === 'tab-kisah') {
+    renderKisahPresentation();
+  } else {
+    stopAutoplay();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================
+   TAB 1: KARTU NABI & PENCARIAN
+   ============================================================ */
+function filterNabi() {
+  const input = document.getElementById('search-nabi');
+  searchQuery = input ? input.value.toLowerCase().trim() : "";
+  renderNabiGrid();
+}
+
+function renderNabiGrid() {
+  const grid = document.getElementById('nabi-grid');
+  if (!grid) return;
+
+  const filtered = NABI_DATA.filter(nabi =>
+    nabi.nama.toLowerCase().includes(searchQuery) ||
+    nabi.ringkas.toLowerCase().includes(searchQuery)
+  );
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `
+      <div class="col-span-full text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <p class="text-slate-500 dark:text-slate-400 text-sm">Tidak ditemukan kisah nabi dengan kata kunci "<strong>${searchQuery}</strong>".</p>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(nabi => `
+    <div class="nabi-card bg-white dark:bg-slate-900 rounded-2xl border-2 border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between ${selectedNabiId === nabi.id ? 'selected' : ''}"
+         onclick="selectNabi(${nabi.id})">
+      <div>
+        ${nabi.thumb ? `<img src="${nabi.thumb}" alt="${nabi.nama}" class="nabi-card-thumb" loading="lazy" />` : ''}
+        <div class="flex items-start gap-3">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${nabi.color} flex items-center justify-center text-white shadow-md flex-shrink-0">
+            <i data-lucide="${nabi.icon}" class="w-6 h-6"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 class="font-bold text-base text-slate-900 dark:text-white leading-tight">${nabi.nama}</h3>
+            <p class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5 arabic-text" style="direction:rtl; text-align:right; font-size:0.9rem;">${nabi.arabic}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">${nabi.ringkas}</p>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <span class="text-[11px] text-slate-400">${nabi.slides.length} slide mendalam</span>
+        <span class="inline-flex items-center gap-1 text-xs font-bold ${selectedNabiId === nabi.id ? 'text-emerald-600 dark:text-emerald-400' : 'text-gov-600 dark:text-blue-400'}">
+          ${selectedNabiId === nabi.id ? '✓ Terpilih' : 'Pelajari →'}
+        </span>
+      </div>
+    </div>
+  `).join('');
+
+  const badge = document.getElementById('badge-count');
+  if (badge) badge.textContent = selectedNabiId ? '1' : '0';
+  lucide.createIcons();
+}
+
+function selectNabi(id) {
+  stopAutoplay();
+  selectedNabiId = id;
+  currentKisahSlide = 0;
+  renderNabiGrid();
+  stopSpeaking();
+  const nabi = NABI_DATA.find(n => n.id === id);
+  Swal.fire({
+    icon: 'success',
+    title: 'Kisah Dipilih',
+    html: `<p class="text-sm">Kisah lengkap <strong>${nabi.nama}</strong> (${nabi.slides.length} slide) siap dipelajari.</p>`,
+    showCancelButton: true,
+    confirmButtonText: 'Buka dan Bacakan Kisah',
+    cancelButtonText: 'Tetap di Sini',
+    confirmButtonColor: '#059669'
+  }).then(res => { if (res.isConfirmed) switchTab('tab-kisah'); });
+}
+
+/* ============================================================
+   TAB 2: PRESENTASI
+   ============================================================ */
+function renderKisahPresentation() {
+  const empty = document.getElementById('kisah-empty');
+  const presentation = document.getElementById('kisah-presentation');
+  if (!selectedNabiId) {
+    empty.classList.remove('hidden');
+    presentation.classList.add('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  presentation.classList.remove('hidden');
+
+  const nabi = NABI_DATA.find(n => n.id === selectedNabiId);
+  if (!nabi) return;
+  document.getElementById('kisah-title-toolbar').textContent = nabi.nama;
+
+  const container = document.getElementById('kisah-slide-container');
+  container.innerHTML = nabi.slides.map((slide, idx) => {
+    const isCover = slide.layout === 'cover';
+    const bgHtml = slide.bgImage
+      ? `<div class="slide-bg" style="background-image:url('${slide.bgImage}');"></div>
+         <div class="slide-bg-overlay" style="opacity:${slide.bgOverlay ?? 0.65};"></div>`
+      : '';
+
+    let illustrationHtml = '';
+    if (slide.illustration) {
+      const pos = slide.illustrationPosition || 'top';
+      const posClass = pos === 'left' ? 'slide-illustration-left'
+                     : pos === 'right' ? 'slide-illustration-right'
+                     : 'slide-illustration-top';
+      illustrationHtml = `
+        <figure class="slide-illustration ${posClass}">
+          <img src="${slide.illustration}" alt="${slide.illustrationCaption || 'Ilustrasi'}" loading="lazy" />
+          ${slide.illustrationCaption ? `<figcaption>${slide.illustrationCaption}</figcaption>` : ''}
+        </figure>
+      `;
+    }
+
+    const inner = isCover
+      ? `<div class="slide-kicker">${slide.kicker}</div><div class="slide-content">${slide.content}</div>`
+      : `<div class="slide-kicker">${slide.kicker}</div>
+         <h2>${slide.title}</h2>
+         <div class="slide-divider"></div>
+         <div class="slide-content">${illustrationHtml}${slide.content}<div style="clear:both;"></div></div>`;
+
+    return `
+      <div class="nabi-slide ${isCover ? 'cover-mode' : ''} ${idx === currentKisahSlide ? 'active' : ''}" data-slide="${idx}">
+        ${bgHtml}
+        ${inner}
+        <button class="speak-btn" onclick="speakSlide(${idx})">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+          <span>Bacakan Kisah</span>
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  const dots = document.getElementById('kisah-dots');
+  dots.innerHTML = nabi.slides.map((_, i) => `
+    <button class="nabi-dot ${i === currentKisahSlide ? 'active' : ''}" onclick="goToKisahSlide(${i})" title="Slide ${i + 1}"></button>
+  `).join('');
+
+  updateKisahUI();
+  lucide.createIcons();
+}
+
+function updateKisahUI() {
+  const slides = document.querySelectorAll('.nabi-slide');
+  slides.forEach((s, i) => {
+    s.classList.remove('active', 'exit-left');
+    if (i === currentKisahSlide) {
+      s.classList.add('active');
+      s.scrollTop = 0;
+    } else if (i < currentKisahSlide) {
+      s.classList.add('exit-left');
+    }
+  });
+  const dots = document.querySelectorAll('.nabi-dot');
+  dots.forEach((d, i) => d.classList.toggle('active', i === currentKisahSlide));
+
+  const nabi = NABI_DATA.find(n => n.id === selectedNabiId);
+  if (!nabi) return;
+  const total = nabi.slides.length;
+  const counter = document.getElementById('kisah-slide-counter');
+  if (counter) counter.textContent = `${currentKisahSlide + 1} / ${total}`;
+  const bar = document.getElementById('kisah-progress-bar');
+  if (bar) bar.style.width = `${((currentKisahSlide + 1) / total) * 100}%`;
+
+  stopSpeaking();
+  if (isAutoplay) scheduleAutoplayNext();
+}
+
+function toggleAutoplay() {
+  if (isAutoplay) stopAutoplay(); else startAutoplay();
+}
+
+function startAutoplay() {
+  const nabi = NABI_DATA.find(n => n.id === selectedNabiId);
+  if (!nabi) {
+    Swal.fire({ icon:'info', title:'Pilih Nabi Dulu', text:'Silakan pilih kisah nabi terlebih dahulu.' });
+    return;
+  }
+  if (currentKisahSlide >= nabi.slides.length - 1) {
+    currentKisahSlide = 0;
+    updateKisahUI();
+  }
+  isAutoplay = true;
+  updateAutoplayButton();
+  scheduleAutoplayNext();
+}
+
+function stopAutoplay() {
+  isAutoplay = false;
+  if (autoplayTimer) { clearTimeout(autoplayTimer); autoplayTimer = null; }
+  updateAutoplayButton();
+}
+
+function updateAutoplayButton() {
+  const btn = document.getElementById('autoplay-btn');
+  const icon = document.getElementById('autoplay-icon');
+  const label = document.getElementById('autoplay-label');
+  if (!btn) return;
+  if (isAutoplay) {
+    btn.classList.add('active');
+    if (label) label.textContent = 'Auto-Play: ON';
+    if (icon) icon.setAttribute('data-lucide', 'pause');
+  } else {
+    btn.classList.remove('active');
+    if (label) label.textContent = 'Auto-Play';
+    if (icon) icon.setAttribute('data-lucide', 'play');
+  }
+  lucide.createIcons();
+}
+
+function scheduleAutoplayNext() {
+  if (!isAutoplay) return;
+  if (autoplayTimer) { clearTimeout(autoplayTimer); autoplayTimer = null; }
+
+  const nabi = NABI_DATA.find(n => n.id === selectedNabiId);
+  if (!nabi) return;
+  const isLastSlide = currentKisahSlide >= nabi.slides.length - 1;
+  const slide = nabi.slides[currentKisahSlide];
+
+  if (slide.narasi) {
+    speakSlide(currentKisahSlide, true);
+  } else if (isLastSlide) {
+    autoplayTimer = setTimeout(() => {
+      stopAutoplay();
+      Swal.fire({ icon:'success', title:'Selesai', text:'Presentasi kisah nabi telah selesai.', timer:1800, showConfirmButton:false });
+    }, AUTOPLAY_FALLBACK_MS);
+  } else {
+    autoplayTimer = setTimeout(() => {
+      if (!isAutoplay) return;
+      nextKisahSlide();
+    }, AUTOPLAY_FALLBACK_MS);
+  }
+}
+
+function nextKisahSlide() {
+  const wasAutoplay = isAutoplay;
+  const nabi = NABI_DATA.find(n => n.id === selectedNabiId);
+  if (!nabi) return;
+  if (currentKisahSlide < nabi.slides.length - 1) {
+    currentKisahSlide++;
+    updateKisahUI();
+  } else if (wasAutoplay) {
+    stopAutoplay();
+  }
+}
+
+function prevKisahSlide() {
+  if (isAutoplay) stopAutoplay();
+  if (currentKisahSlide > 0) {
+    currentKisahSlide--;
+    updateKisahUI();
+  }
+}
+
+function goToKisahSlide(idx) {
+  if (isAutoplay) stopAutoplay();
+  const nabi = NABI_DATA.find(n => n.id === selectedNabiId);
+  if (!nabi) return;
+  currentKisahSlide = Math.max(0, Math.min(idx, nabi.slides.length - 1));
+  updateKisahUI();
+}
+
+function toggleKisahFullscreen() {
+  const el = document.getElementById('kisah-slide-container');
+  if (!el) return;
+  if (!document.fullscreenElement) el.requestFullscreen?.().catch(() => {});
+  else document.exitFullscreen?.();
+}
+
+document.addEventListener('keydown', (e) => {
+  const tabKisah = document.getElementById('tab-kisah');
+  if (!tabKisah || tabKisah.classList.contains('hidden')) return;
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+    e.preventDefault(); nextKisahSlide();
+  } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+    e.preventDefault(); prevKisahSlide();
+  } else if (e.key === 'Home') {
+    e.preventDefault(); goToKisahSlide(0);
+  } else if (e.key === 'End') {
+    const nabi = NABI_DATA.find(n => n.id === selectedNabiId);
+    if (nabi) { e.preventDefault(); goToKisahSlide(nabi.slides.length - 1); }
+  } else if (e.key.toLowerCase() === 'f') {
+    e.preventDefault(); toggleKisahFullscreen();
+  } else if (e.key.toLowerCase() === 'a') {
+    e.preventDefault(); toggleAutoplay();
+  }
+});
+
+/* ============================================================
+   FITUR SUARA (TEXT-TO-SPEECH)
+   ============================================================ */
+function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+loadVoices();
+if (window.speechSynthesis.onvoiceschanged !== undefined) {
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function stopSpeaking() {
+  window.speechSynthesis.cancel();
+  document.querySelectorAll('.speak-btn').forEach(btn => {
+    btn.classList.remove('speaking');
+    const span = btn.querySelector('span'); if (span) span.textContent = 'Bacakan Kisah';
+    const icon = btn.querySelector('i');
+    if (icon) { icon.setAttribute('data-lucide', 'volume-2'); }
+  });
+  lucide.createIcons();
+}
+
+function speakSlide(idx, fromAutoplay = false) {
+  const nabi = NABI_DATA.find(n => n.id === selectedNabiId);
+  if (!nabi) return;
+  const slide = nabi.slides[idx];
+  if (!slide || !slide.narasi) return;
+
+  const btn = document.querySelector(`.nabi-slide[data-slide="${idx}"] .speak-btn`);
+  const isThisBtnSpeaking = btn && btn.classList.contains('speaking');
+
+  window.speechSynthesis.cancel();
+  document.querySelectorAll('.speak-btn').forEach(b => {
+    b.classList.remove('speaking');
+    const s = b.querySelector('span'); if (s) s.textContent = 'Bacakan Kisah';
+    const i = b.querySelector('i'); if (i) { i.setAttribute('data-lucide', 'volume-2'); }
+  });
+  lucide.createIcons();
+
+  // Jika tombol yang sama diklik saat sedang berbicara, cukup hentikan suaranya
+  if (isThisBtnSpeaking && !fromAutoplay) return;
+
+  const utterance = new SpeechSynthesisUtterance(slide.narasi);
+  utterance.lang = 'id-ID';
+  utterance.rate = 0.92;
+  utterance.pitch = 1;
+  const idVoice = voices.find(v => v.lang === 'id-ID' || v.lang === 'id_ID');
+  if (idVoice) utterance.voice = idVoice;
+
+  utterance.onend = () => {
+    if (btn) {
+      btn.classList.remove('speaking');
+      const s = btn.querySelector('span'); if (s) s.textContent = 'Bacakan Kisah';
+      const i = btn.querySelector('i'); if (i) i.setAttribute('data-lucide', 'volume-2');
+      lucide.createIcons();
+    }
+    if (fromAutoplay && isAutoplay) {
+      const isLast = currentKisahSlide >= nabi.slides.length - 1;
+      if (isLast) {
+        stopAutoplay();
+        Swal.fire({ icon:'success', title:'Selesai', text:'Presentasi kisah nabi telah selesai.', timer:1800, showConfirmButton:false });
+      } else {
+        autoplayTimer = setTimeout(() => {
+          if (!isAutoplay) return;
+          nextKisahSlide();
+        }, AUTOPLAY_GAP_MS);
+      }
+    }
+  };
+
+  if (btn) {
+    btn.classList.add('speaking');
+    const s = btn.querySelector('span'); if (s) s.textContent = 'Hentikan Suara';
+    const i = btn.querySelector('i'); if (i) i.setAttribute('data-lucide', 'square');
+    lucide.createIcons();
+  }
+
+  window.speechSynthesis.speak(utterance);
+}
+
+/* ============================================================
+   INISIALISASI
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  const starsContainer = document.getElementById('splash-stars');
+  if (starsContainer) {
+    const starCount = 40;
+    let starsHtml = '';
+    for (let i = 0; i < starCount; i++) {
+      const x = Math.random() * 100;
+      const y = Math.random() * 100;
+      const delay = Math.random() * 3;
+      const size = 2 + Math.random() * 2;
+      starsHtml += `<div class="splash-star" style="left:${x}%;top:${y}%;width:${size}px;height:${size}px;animation-delay:${delay}s;"></div>`;
+    }
+    starsContainer.innerHTML = starsHtml;
+  }
+
+  renderNabiGrid();
+  switchTab('tab-pilih');
+  updateAutoplayButton();
+  lucide.createIcons();
+});
+</script>
+
+</body>
+</html>
