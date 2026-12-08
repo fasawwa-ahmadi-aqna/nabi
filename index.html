@@ -73,6 +73,9 @@
       transform: perspective(1200px) rotateY(8deg) scale(0.9) translateX(-40px);
       filter: blur(8px);
     }
+    .nabi-slide.narrating {
+      box-shadow: inset 0 0 0 2px rgba(52, 211, 153, 0.45);
+    }
 
     /* Styling Kartu Konten di Dalam Slide */
     .slide-card {
@@ -599,6 +602,64 @@
             class="p-2 rounded-lg bg-rose-100 hover:bg-rose-200 dark:bg-rose-900/50 dark:hover:bg-rose-900/70 text-rose-600 dark:text-rose-400 transition">
             <i data-lucide="volume-x" class="w-4 h-4"></i>
           </button>
+        </div>
+      </div>
+
+      <!-- Panel Pengaturan Narasi Suara -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button type="button" id="alur-narasi-btn" onclick="toggleNarasi()"
+              class="muted inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold transition">
+              <i id="alur-narasi-icon" data-lucide="volume-x" class="w-4 h-4"></i>
+              <span>Mode Narasi Otomatis</span>
+            </button>
+            <span id="alur-narasi-indicator" class="text-xs font-semibold text-rose-600 dark:text-rose-400">
+              Nonaktif
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3 flex-wrap">
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input type="checkbox" id="alur-narasi-sync" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+              <span>Sinkron Auto-Play</span>
+            </label>
+
+            <button type="button" onclick="testNarasi()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+              <span>Tes Narasi</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="alur-narasi-panel" class="hidden pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div>
+            <label for="alur-voice-select" class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              Pilihan Suara (Voice)
+            </label>
+            <select id="alur-voice-select" onchange="setNarasiVoice(this.value)"
+              class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
+            </select>
+          </div>
+
+          <div>
+            <div class="flex justify-between font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              <label for="alur-rate-slider">Kecepatan Baca</label>
+              <span id="alur-rate-value">1.0x</span>
+            </div>
+            <input id="alur-rate-slider" type="range" min="0.6" max="1.6" step="0.1" value="1.0"
+              oninput="setNarasiRate(this.value)" class="w-full accent-emerald-600">
+          </div>
+
+          <div>
+            <div class="flex justify-between font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              <label for="alur-volume-slider">Volume Suara</label>
+              <span id="alur-volume-value">100%</span>
+            </div>
+            <input id="alur-volume-slider" type="range" min="0" max="1" step="0.05" value="1"
+              oninput="setNarasiVolume(this.value)" class="w-full accent-emerald-600">
+          </div>
         </div>
       </div>
 
@@ -1224,6 +1285,17 @@ let autoplayTimer = null;
 const AUTOPLAY_FALLBACK_MS = 4500;
 const AUTOPLAY_GAP_MS = 900;
 
+const NARASI_STATE = {
+  enabled: false,
+  speaking: false,
+  voicesLoaded: false,
+  voice: null,
+  rate: 1.0,
+  volume: 1.0,
+  syncWithAutoplay: false,
+  utterance: null
+};
+
 function closeSplash() {
   const splash = document.getElementById('splash-screen');
   if (!splash) return;
@@ -1247,6 +1319,7 @@ function switchTab(tabId) {
     renderKisahPresentation();
   } else {
     stopAutoplay();
+    stopSpeaking();
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1377,7 +1450,7 @@ function renderKisahPresentation() {
       <div class="nabi-slide ${isCover ? 'cover-mode' : ''} ${idx === currentKisahSlide ? 'active' : ''}" data-slide="${idx}">
         ${bgHtml}
         ${inner}
-        <button class="speak-btn" onclick="speakSlide(${idx})">
+        <button type="button" class="speak-btn" onclick="speakSlide(${idx})">
           <i data-lucide="volume-2" class="w-4 h-4"></i>
           <span>Bacakan Kisah</span>
         </button>
@@ -1387,11 +1460,27 @@ function renderKisahPresentation() {
 
   const dots = document.getElementById('kisah-dots');
   dots.innerHTML = nabi.slides.map((_, i) => `
-    <button class="nabi-dot ${i === currentKisahSlide ? 'active' : ''}" onclick="goToKisahSlide(${i})" title="Slide ${i + 1}"></button>
+    <button type="button" class="nabi-dot ${i === currentKisahSlide ? 'active' : ''}" onclick="goToKisahSlide(${i})" title="Slide ${i + 1}"></button>
   `).join('');
 
   updateKisahUI();
   lucide.createIcons();
+}
+
+function handleAutoplayAdvance() {
+  if (!isAutoplay) return;
+  const nabi = NABI_DATA.find(n => n.id === selectedNabiId);
+  if (!nabi) return;
+  const isLast = currentKisahSlide >= nabi.slides.length - 1;
+  if (isLast) {
+    stopAutoplay();
+    Swal.fire({ icon:'success', title:'Selesai', text:'Presentasi kisah nabi telah selesai.', timer:1800, showConfirmButton:false });
+  } else {
+    autoplayTimer = setTimeout(() => {
+      if (!isAutoplay) return;
+      nextKisahSlide();
+    }, AUTOPLAY_GAP_MS);
+  }
 }
 
 function updateKisahUI() {
@@ -1417,7 +1506,21 @@ function updateKisahUI() {
   if (bar) bar.style.width = `${((currentKisahSlide + 1) / total) * 100}%`;
 
   stopSpeaking();
-  if (isAutoplay) scheduleAutoplayNext();
+
+  if (NARASI_STATE.enabled) {
+    speakCurrentSlide(isAutoplay && NARASI_STATE.syncWithAutoplay ? handleAutoplayAdvance : null);
+    if (isAutoplay) {
+      if (autoplayTimer) { clearTimeout(autoplayTimer); autoplayTimer = null; }
+      if (!NARASI_STATE.syncWithAutoplay) {
+        autoplayTimer = setTimeout(() => {
+          if (!isAutoplay) return;
+          handleAutoplayAdvance();
+        }, AUTOPLAY_FALLBACK_MS);
+      }
+    }
+  } else if (isAutoplay) {
+    scheduleAutoplayNext();
+  }
 }
 
 function toggleAutoplay() {
@@ -1432,7 +1535,10 @@ function startAutoplay() {
   }
   if (currentKisahSlide >= nabi.slides.length - 1) {
     currentKisahSlide = 0;
+    isAutoplay = true;
+    updateAutoplayButton();
     updateKisahUI();
+    return;
   }
   isAutoplay = true;
   updateAutoplayButton();
@@ -1471,7 +1577,15 @@ function scheduleAutoplayNext() {
   const isLastSlide = currentKisahSlide >= nabi.slides.length - 1;
   const slide = nabi.slides[currentKisahSlide];
 
-  if (slide.narasi) {
+  if (NARASI_STATE.enabled && slide.narasi) {
+    speakCurrentSlide(NARASI_STATE.syncWithAutoplay ? handleAutoplayAdvance : null);
+    if (!NARASI_STATE.syncWithAutoplay) {
+      autoplayTimer = setTimeout(() => {
+        if (!isAutoplay) return;
+        handleAutoplayAdvance();
+      }, AUTOPLAY_FALLBACK_MS);
+    }
+  } else if (slide.narasi) {
     speakSlide(currentKisahSlide, true);
   } else if (isLastSlide) {
     autoplayTimer = setTimeout(() => {
@@ -1544,16 +1658,243 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ============================================================
-   FITUR SUARA (TEXT-TO-SPEECH)
+   FITUR NARASI & TEXT-TO-SPEECH
    ============================================================ */
-function loadVoices() { voices = window.speechSynthesis.getVoices(); }
-loadVoices();
-if (window.speechSynthesis.onvoiceschanged !== undefined) {
+function getCurrentNarasiText() {
+  const nabi = NABI_DATA.find(n => n.id === selectedNabiId);
+  if (!nabi || !nabi.slides[currentKisahSlide]) return '';
+  return nabi.slides[currentKisahSlide].narasi || '';
+}
+
+function initNarasi() {
+  if (!('speechSynthesis' in window)) {
+    console.warn('[Narasi] Browser tidak mendukung Web Speech API');
+    const btn = document.getElementById('alur-narasi-btn');
+    if (btn) {
+      btn.disabled = true;
+      btn.title = 'Browser tidak mendukung narasi suara';
+      btn.classList.add('opacity-40', 'cursor-not-allowed');
+    }
+    return;
+  }
+
+  const loadVoices = () => {
+    const availableVoices = window.speechSynthesis.getVoices();
+    if (availableVoices.length === 0) return;
+
+    voices = availableVoices;
+    NARASI_STATE.voicesLoaded = true;
+    const select = document.getElementById('alur-voice-select');
+    if (!select) return;
+
+    const sorted = [...availableVoices].sort((a, b) => {
+      const aId = a.lang.toLowerCase().startsWith('id') ? 0 : a.lang.toLowerCase().startsWith('en') ? 1 : 2;
+      const bId = b.lang.toLowerCase().startsWith('id') ? 0 : b.lang.toLowerCase().startsWith('en') ? 1 : 2;
+      return aId - bId;
+    });
+
+    select.innerHTML = sorted.map(v =>
+      `<option value="${v.name}">${v.name} (${v.lang})${v.lang.toLowerCase().startsWith('id') ? ' 🇮🇩' : ''}</option>`
+    ).join('');
+
+    const idVoice = sorted.find(v => v.lang.toLowerCase().startsWith('id'));
+    const chosen = idVoice || sorted[0];
+    if (chosen && !NARASI_STATE.voice) {
+      NARASI_STATE.voice = chosen;
+      select.value = chosen.name;
+    }
+
+    loadNarasiPrefs();
+  };
+
+  loadVoices();
   window.speechSynthesis.onvoiceschanged = loadVoices;
+  setTimeout(loadVoices, 500);
+  setTimeout(loadVoices, 1500);
+}
+
+function loadNarasiPrefs() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('nabi_narasi_prefs') || '{}');
+    if (saved.rate) {
+      NARASI_STATE.rate = parseFloat(saved.rate);
+      const rateSlider = document.getElementById('alur-rate-slider');
+      if (rateSlider) rateSlider.value = NARASI_STATE.rate;
+      const rateVal = document.getElementById('alur-rate-value');
+      if (rateVal) rateVal.textContent = `${NARASI_STATE.rate.toFixed(1)}x`;
+    }
+    if (saved.volume !== undefined) {
+      NARASI_STATE.volume = parseFloat(saved.volume);
+      const volSlider = document.getElementById('alur-volume-slider');
+      if (volSlider) volSlider.value = NARASI_STATE.volume;
+      const volVal = document.getElementById('alur-volume-value');
+      if (volVal) volVal.textContent = `${Math.round(NARASI_STATE.volume * 100)}%`;
+    }
+    if (saved.syncWithAutoplay !== undefined) {
+      NARASI_STATE.syncWithAutoplay = Boolean(saved.syncWithAutoplay);
+      const sync = document.getElementById('alur-narasi-sync');
+      if (sync) sync.checked = NARASI_STATE.syncWithAutoplay;
+    }
+    if (saved.voiceName) {
+      const select = document.getElementById('alur-voice-select');
+      const availableVoices = window.speechSynthesis.getVoices();
+      const matchedVoice = availableVoices.find(v => v.name === saved.voiceName);
+      if (select && matchedVoice) {
+        select.value = saved.voiceName;
+        NARASI_STATE.voice = matchedVoice;
+      }
+    }
+  } catch (e) {}
+}
+
+function saveNarasiPrefs() {
+  try {
+    localStorage.setItem('nabi_narasi_prefs', JSON.stringify({
+      rate: NARASI_STATE.rate,
+      volume: NARASI_STATE.volume,
+      voiceName: NARASI_STATE.voice?.name || '',
+      syncWithAutoplay: NARASI_STATE.syncWithAutoplay
+    }));
+  } catch (e) {}
+}
+
+function toggleNarasi() {
+  NARASI_STATE.enabled = !NARASI_STATE.enabled;
+
+  const btn = document.getElementById('alur-narasi-btn');
+  const icon = document.getElementById('alur-narasi-icon');
+  const indicator = document.getElementById('alur-narasi-indicator');
+  const panel = document.getElementById('alur-narasi-panel');
+
+  if (NARASI_STATE.enabled) {
+    if (btn) {
+      btn.classList.remove('muted');
+      btn.classList.add('bg-blue-600');
+    }
+    if (icon) icon.setAttribute('data-lucide', 'volume-2');
+    if (indicator) {
+      indicator.textContent = 'Aktif';
+      indicator.classList.remove('text-rose-600', 'dark:text-rose-400');
+      indicator.classList.add('text-emerald-600', 'dark:text-emerald-400');
+    }
+    if (panel) panel.classList.remove('hidden');
+
+    speakCurrentSlide(isAutoplay && NARASI_STATE.syncWithAutoplay ? handleAutoplayAdvance : null);
+
+    Swal.fire({
+      toast: true,
+      position: 'top-end',
+      icon: 'info',
+      title: 'Narasi aktif',
+      text: 'Suara akan membacakan tiap slide',
+      showConfirmButton: false,
+      timer: 1800
+    });
+  } else {
+    if (btn) {
+      btn.classList.remove('bg-blue-600');
+      btn.classList.add('muted');
+    }
+    if (icon) icon.setAttribute('data-lucide', 'volume-x');
+    if (indicator) {
+      indicator.textContent = 'Nonaktif';
+      indicator.classList.remove('text-emerald-600', 'dark:text-emerald-400');
+      indicator.classList.add('text-rose-600', 'dark:text-rose-400');
+    }
+    if (panel) panel.classList.add('hidden');
+
+    stopNarasi();
+  }
+  lucide.createIcons();
+}
+
+function speakCurrentSlide(onCompleteCallback = null) {
+  if (!NARASI_STATE.enabled) return;
+  const text = getCurrentNarasiText();
+  if (!text) return;
+
+  stopNarasi();
+
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.voice = NARASI_STATE.voice || null;
+  utter.rate = NARASI_STATE.rate;
+  utter.volume = NARASI_STATE.volume;
+  utter.pitch = 1.0;
+  utter.lang = NARASI_STATE.voice?.lang || 'id-ID';
+
+  utter.onstart = () => {
+    NARASI_STATE.speaking = true;
+    const active = document.querySelector('.nabi-slide.active');
+    if (active) active.classList.add('narrating');
+  };
+
+  utter.onend = () => {
+    NARASI_STATE.speaking = false;
+    const active = document.querySelector('.nabi-slide.active');
+    if (active) active.classList.remove('narrating');
+
+    if (typeof onCompleteCallback === 'function') {
+      onCompleteCallback();
+    }
+  };
+
+  utter.onerror = (e) => {
+    NARASI_STATE.speaking = false;
+    const active = document.querySelector('.nabi-slide.active');
+    if (active) active.classList.remove('narrating');
+    if (e.error !== 'interrupted' && e.error !== 'canceled') {
+      console.warn('[Narasi] Error:', e.error);
+    }
+  };
+
+  NARASI_STATE.utterance = utter;
+  window.speechSynthesis.speak(utter);
+}
+
+function stopNarasi() {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  NARASI_STATE.speaking = false;
+  document.querySelectorAll('.nabi-slide.narrating').forEach(el => el.classList.remove('narrating'));
+}
+
+function setNarasiVoice(name) {
+  const availableVoices = window.speechSynthesis.getVoices();
+  NARASI_STATE.voice = availableVoices.find(v => v.name === name) || null;
+  saveNarasiPrefs();
+  if (NARASI_STATE.enabled) speakCurrentSlide();
+}
+
+function setNarasiRate(val) {
+  NARASI_STATE.rate = parseFloat(val);
+  const rateVal = document.getElementById('alur-rate-value');
+  if (rateVal) rateVal.textContent = `${NARASI_STATE.rate.toFixed(1)}x`;
+  saveNarasiPrefs();
+  if (NARASI_STATE.enabled && NARASI_STATE.speaking) speakCurrentSlide();
+}
+
+function setNarasiVolume(val) {
+  NARASI_STATE.volume = parseFloat(val);
+  const volVal = document.getElementById('alur-volume-value');
+  if (volVal) volVal.textContent = `${Math.round(NARASI_STATE.volume * 100)}%`;
+  saveNarasiPrefs();
+  if (NARASI_STATE.enabled && NARASI_STATE.speaking) speakCurrentSlide();
+}
+
+function testNarasi() {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance('Tes narasi. Kisah 25 Nabi dan Rasul.');
+  utter.voice = NARASI_STATE.voice;
+  utter.rate = NARASI_STATE.rate;
+  utter.volume = NARASI_STATE.volume;
+  utter.lang = NARASI_STATE.voice?.lang || 'id-ID';
+  window.speechSynthesis.speak(utter);
 }
 
 function stopSpeaking() {
-  window.speechSynthesis.cancel();
+  stopNarasi();
   document.querySelectorAll('.speak-btn').forEach(btn => {
     btn.classList.remove('speaking');
     const span = btn.querySelector('span'); if (span) span.textContent = 'Bacakan Kisah';
@@ -1580,15 +1921,19 @@ function speakSlide(idx, fromAutoplay = false) {
   });
   lucide.createIcons();
 
-  // Jika tombol yang sama diklik saat sedang berbicara, cukup hentikan suaranya
   if (isThisBtnSpeaking && !fromAutoplay) return;
 
   const utterance = new SpeechSynthesisUtterance(slide.narasi);
-  utterance.lang = 'id-ID';
-  utterance.rate = 0.92;
-  utterance.pitch = 1;
-  const idVoice = voices.find(v => v.lang === 'id-ID' || v.lang === 'id_ID');
-  if (idVoice) utterance.voice = idVoice;
+  utterance.lang = NARASI_STATE.voice?.lang || 'id-ID';
+  utterance.rate = NARASI_STATE.rate || 0.92;
+  utterance.volume = NARASI_STATE.volume ?? 1.0;
+  utterance.pitch = 1.0;
+  if (NARASI_STATE.voice) {
+    utterance.voice = NARASI_STATE.voice;
+  } else {
+    const idVoice = voices.find(v => v.lang === 'id-ID' || v.lang === 'id_ID');
+    if (idVoice) utterance.voice = idVoice;
+  }
 
   utterance.onend = () => {
     if (btn) {
@@ -1598,16 +1943,7 @@ function speakSlide(idx, fromAutoplay = false) {
       lucide.createIcons();
     }
     if (fromAutoplay && isAutoplay) {
-      const isLast = currentKisahSlide >= nabi.slides.length - 1;
-      if (isLast) {
-        stopAutoplay();
-        Swal.fire({ icon:'success', title:'Selesai', text:'Presentasi kisah nabi telah selesai.', timer:1800, showConfirmButton:false });
-      } else {
-        autoplayTimer = setTimeout(() => {
-          if (!isAutoplay) return;
-          nextKisahSlide();
-        }, AUTOPLAY_GAP_MS);
-      }
+      handleAutoplayAdvance();
     }
   };
 
@@ -1639,6 +1975,15 @@ document.addEventListener('DOMContentLoaded', () => {
     starsContainer.innerHTML = starsHtml;
   }
 
+  const sync = document.getElementById('alur-narasi-sync');
+  if (sync) {
+    sync.addEventListener('change', () => {
+      NARASI_STATE.syncWithAutoplay = sync.checked;
+      saveNarasiPrefs();
+    });
+  }
+
+  initNarasi();
   renderNabiGrid();
   switchTab('tab-pilih');
   updateAutoplayButton();
